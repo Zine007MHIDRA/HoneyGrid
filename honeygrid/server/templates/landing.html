@@ -18,7 +18,7 @@
         .band nav a:hover { color: var(--band-ink); }
         .band .spacer { flex: 1; }
         .band-inner.wrap { padding-top: 5px; }
-        .theme-btn { width: 36px; padding: 0; }
+        .theme-btn { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
         /* Hero */
         .hero { padding: var(--space-9) 0 var(--space-8); border-bottom: var(--rule-w) solid var(--rule); }
@@ -170,7 +170,7 @@
     <header class="band">
         <div class="band-inner wrap">
             <a class="wordmark" href="/" aria-label="HoneyGrid Sentinel home">
-                <img src="/api/logo" alt="" />
+                <img src="/api/logo" alt="HoneyGrid Sentinel logo" width="32" height="32" fetchpriority="high" />
                 <b>HoneyGrid</b><span>Sentinel</span>
             </a>
             <nav aria-label="Sections">
@@ -204,7 +204,7 @@
                     <ol class="route-stops">
                         <li class="stop"><div class="stop-dot"></div><h2>Plant</h2><p>Generate a decoy and leave it where an intruder would look.</p></li>
                         <li class="stop"><div class="stop-dot"></div><h2>Trip</h2><p>Someone opens the file, tries the key, or follows the link.</p></li>
-                        <li class="stop"><div class="stop-dot"></div><h2>Identify</h2><p>Network, place, device and tooling are captured and scored 0–100.</p></li>
+                        <li class="stop"><div class="stop-dot"></div><h2>Identify</h2><p>Network, place, device and tooling are captured and scored 0 to 100.</p></li>
                         <li class="stop"><div class="stop-dot"></div><h2>Contain</h2><p>Alert the team, isolate the address, or safelist your own tests.</p></li>
                     </ol>
                 </div>
@@ -265,10 +265,11 @@
                     </div>
                 </div>
                 <p class="synthetic">Synthetic demonstration data. Addresses are from reserved documentation ranges.</p>
+                    <div style="margin-top:var(--space-3);display:flex;gap:var(--space-3);flex-wrap:wrap"><a class="btn primary" href="/login">Explore interactive console</a><a class="btn" href="https://github.com/Zine007MHIDRA/HoneyGrid" rel="noopener">GitHub: Zine007MHIDRA/HoneyGrid</a></div>
                     <h3 class="sub-head">What every hit carries</h3>
                     <p class="deck" style="margin-bottom:var(--space-5)">Location comes from the hosting edge first, with fallbacks through several geolocation services down to a country centroid. When a browser opens the trap, a silent probe adds hardware detail.</p>
                 <div class="spec">
-                    <div><h3>Network</h3><ul><li>Client IP behind trusted proxies</li><li>ISP and ASN</li><li>Tor exit, VPN, datacenter</li><li>Threat score 0–100</li></ul></div>
+                    <div><h3>Network</h3><ul><li>Client IP behind trusted proxies</li><li>ISP and ASN</li><li>Tor exit, VPN, datacenter</li><li>Threat score 0 to 100</li></ul></div>
                     <div><h3>Place</h3><ul><li>City, region, country</li><li>Coordinates from edge headers</li><li>Plotted on the attack map</li></ul></div>
                     <div><h3>Device</h3><ul><li>GPU renderer</li><li>Screen, cores, memory</li><li>LAN address via WebRTC</li><li>Timezone and platform</li></ul></div>
                     <div><h3>Intent</h3><ul><li>Client tool from user agent</li><li>Method, path, headers</li><li>MITRE ATT&amp;CK technique</li></ul></div>

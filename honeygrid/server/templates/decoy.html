@@ -100,7 +100,7 @@
         <p>Your session token or access credential could not be verified by the identity provider. The link may have expired or requires higher clearance.</p>
         <div class="error-code">STATUS_ERR_TOKEN_EXPIRED (0x8004100E)</div>
         <div>
-            <a href="#" class="btn" onclick="history.back(); return false;">Return to Corporate Portal</a>
+            <button type="button" class="btn" onclick="if(window.history.length>1){window.history.back();}else{window.location.href='/';}">Return to Corporate Portal</button>
         </div>
         <div class="footer">
             Enterprise Single Sign-On Gateway &bull; Reference ID: {{ token_id }}

@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/ui/theme.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
     <style>
         .hidden { display: none !important; }
         body { min-height: 100vh; }
@@ -115,6 +115,11 @@
         .map-pin.latest::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid currentColor; animation: ring 1.8s var(--ease-out) 3; opacity: 0; }
         .map-pin.red { color: var(--line-red); } .map-pin.orange { color: var(--line-orange); } .map-pin.yellow { color: var(--line-yellow); } .map-pin.green { color: var(--line-green); } .map-pin.grey { color: var(--line-grey); }
         @keyframes ring { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) {
+            .map-pin.latest::after, .ring, .leaflet-marker-icon { animation: none !important; }
+            .fresh { animation: none !important; }
+            .modal-backdrop, .drawer { animation: none !important; transition: none !important; }
+        }
         .leaflet-popup-content-wrapper { background: var(--surface); color: var(--ink); border: var(--rule-w) solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
         .leaflet-popup-tip { background: var(--ink); }
         .leaflet-popup-content { margin: var(--space-3) var(--space-4); font-size: var(--text-sm); line-height: 1.45; }
@@ -325,29 +330,29 @@
     <header class="band">
         <div class="band-inner">
             <a class="wordmark" href="/dashboard" aria-label="HoneyGrid Sentinel console">
-                <img src="/api/logo" alt="" />
+                <img src="/api/logo" alt="HoneyGrid Sentinel logo" width="32" height="32" fetchpriority="high" />
                 <b>HoneyGrid</b><span>Sentinel</span>
             </a>
             <span class="scope" id="tenant-scope-text">Your workspace</span>
             <div class="spacer"></div>
-            <button class="btn search-trigger" type="button" id="open-palette" aria-keyshortcuts="Control+K Meta+K">
-                <span style="display:inline-flex;align-items:center;gap:8px"><svg class="icon"><use href="#i-search"/></svg><span class="label-text">Search incidents</span></span>
+            <button class="btn search-trigger" type="button" id="open-palette" aria-keyshortcuts="Control+K Meta+K" aria-label="Search incidents and commands (Ctrl+K)">
+                <span style="display:inline-flex;align-items:center;gap:8px"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="label-text">Search incidents</span></span>
                 <kbd class="band-hide-sm" id="kbd-hint">Ctrl K</kbd>
             </button>
             <span class="clock" id="utc-clock" aria-label="Current UTC time">--:--:--<small>UTC</small></span>
-            <button class="btn icon-btn" type="button" id="refresh-btn" aria-label="Refresh now" title="Refresh now"><svg class="icon"><use href="#i-refresh"/></svg></button>
-            <button class="btn icon-btn band-hide-sm" type="button" id="theme-btn" aria-label="Switch color theme" title="Switch color theme"><svg class="icon"><use href="#i-theme"/></svg></button>
-            <button class="btn icon-btn" type="button" id="safelist-btn" aria-label="Operator safe list" title="Operator safe list"><svg class="icon"><use href="#i-shield"/></svg></button>
-            <button class="btn primary" type="button" id="deploy-btn"><svg class="icon"><use href="#i-plus"/></svg><span class="deploy-label">Deploy trap</span></button>
+            <button class="btn icon-btn" type="button" id="refresh-btn" aria-label="Refresh now" title="Refresh now"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button>
+            <button class="btn icon-btn band-hide-sm" type="button" id="theme-btn" aria-label="Switch color theme" title="Switch color theme"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg></button>
+            <button class="btn icon-btn" type="button" id="safelist-btn" aria-label="Operator safe list" title="Operator safe list"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></button>
+            <button class="btn primary" type="button" id="deploy-btn"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span class="deploy-label">Deploy trap</span></button>
             <div class="user">
-                <button class="btn icon-btn" type="button" id="user-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account"><svg class="icon"><use href="#i-user"/></svg></button>
+                <button class="btn icon-btn" type="button" id="user-btn" aria-haspopup="menu" aria-expanded="false" aria-label="Account"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></button>
                 <div class="user-menu hidden" id="user-menu" role="menu">
-                    <div class="who"><b id="user-email-display">—</b><span id="user-role-badge">Operator</span></div>
-                    <button type="button" role="menuitem" id="operators-menu-btn" class="hidden"><svg class="icon"><use href="#i-users"/></svg>Operators</button>
-                    <button type="button" role="menuitem" id="password-menu-btn"><svg class="icon"><use href="#i-key"/></svg>Change password</button>
-                    <button type="button" role="menuitem" id="theme-menu-btn"><svg class="icon"><use href="#i-theme"/></svg>Switch theme</button>
-                    <button type="button" role="menuitem" id="logout-btn"><svg class="icon"><use href="#i-logout"/></svg>Sign out</button>
-                    <button type="button" role="menuitem" id="logout-all-btn"><svg class="icon"><use href="#i-logout"/></svg>Sign out everywhere</button>
+                    <div class="who"><b id="user-email-display">...</b><span id="user-role-badge">Operator</span></div>
+                    <button type="button" role="menuitem" id="operators-menu-btn" class="hidden"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Operators</button>
+                    <button type="button" role="menuitem" id="password-menu-btn"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>Change password</button>
+                    <button type="button" role="menuitem" id="theme-menu-btn"><svg class="icon" aria-hidden="true"><use href="#i-theme"/></svg>Switch theme</button>
+                    <button type="button" role="menuitem" id="logout-btn"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Sign out</button>
+                    <button type="button" role="menuitem" id="logout-all-btn"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Sign out everywhere</button>
                 </div>
             </div>
         </div>
@@ -356,9 +361,9 @@
     <div class="shell">
         <aside class="rail" aria-label="Console sections">
             <nav>
-                <a href="#incidents" data-view="incidents" aria-current="page"><svg class="icon"><use href="#i-board"/></svg>Incidents<span class="count" id="rail-incidents">0</span></a>
-                <a href="#traps" data-view="traps"><svg class="icon"><use href="#i-trap"/></svg>Traps<span class="count" id="token-count-badge">0</span></a>
-                <a href="#report" data-view="report"><svg class="icon"><use href="#i-doc"/></svg>Report</a>
+                <a href="#incidents" data-view="incidents" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-board"/></svg>Incidents<span class="count" id="rail-incidents">0</span></a>
+                <a href="#traps" data-view="traps"><svg class="icon" aria-hidden="true"><use href="#i-trap"/></svg>Traps<span class="count" id="token-count-badge">0</span></a>
+                <a href="#report" data-view="report"><svg class="icon" aria-hidden="true"><use href="#i-doc"/></svg>Report</a>
             </nav>
             <div class="rail-foot">
                 <b style="color:var(--muted)">Threat lines</b>
@@ -427,7 +432,7 @@
             <section class="view hidden" id="view-traps">
                 <div class="view-head">
                     <div><h1>Traps</h1><p>Every decoy you have generated, and how often it has tripped.</p></div>
-                    <button class="btn primary" type="button" data-action="deploy"><svg class="icon"><use href="#i-plus"/></svg>Deploy trap</button>
+                    <button class="btn primary" type="button" data-action="deploy"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Deploy trap</button>
                 </div>
                 <section class="panel" style="overflow-x:auto">
                     <table class="list">
@@ -442,8 +447,8 @@
                 <div class="view-head">
                     <div><h1>Incident report</h1><p>A plain-text summary of this monitoring window, ready to print or paste.</p></div>
                     <div style="display:flex;gap:var(--space-2)" class="no-print">
-                        <button class="btn" type="button" id="copy-report"><svg class="icon"><use href="#i-copy"/></svg>Copy</button>
-                        <button class="btn primary" type="button" id="print-report"><svg class="icon"><use href="#i-print"/></svg>Print</button>
+                        <button class="btn" type="button" id="copy-report"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+                        <button class="btn primary" type="button" id="print-report"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
                     </div>
                 </div>
                 <section class="panel"><pre class="report" id="report-content">Generating report…</pre></section>
@@ -455,7 +460,7 @@
     <dialog class="drawer" id="incident-drawer" aria-labelledby="drawer-title">
         <div class="dlg-head">
             <h2 id="drawer-title">Incident</h2>
-            <button class="btn sm" type="button" data-close aria-label="Close incident"><svg class="icon"><use href="#i-x"/></svg></button>
+            <button class="btn sm" type="button" data-close aria-label="Close incident"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="drawer-scroll" id="drawer-body"><div class="d-loading">Loading incident…</div></div>
     </dialog>
@@ -483,7 +488,7 @@
     <dialog class="modal" id="safelist-modal" aria-labelledby="safelist-title">
         <div class="dlg-head">
             <h2 id="safelist-title">Operator safe list</h2>
-            <button class="btn sm" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+            <button class="btn sm" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="dlg-body">
             <p style="color:var(--muted)">Addresses on your list score zero when they trip your decoys, and no operator can isolate them, so your own tests never lock you out. Each operator keeps their own list.</p>
@@ -504,7 +509,7 @@
     <dialog class="modal" id="token-modal" aria-labelledby="token-title">
         <div class="dlg-head">
             <h2 id="token-title">Deploy a trap</h2>
-            <button class="btn sm" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+            <button class="btn sm" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div id="modal-form-view">
             <div class="dlg-body">
@@ -536,7 +541,7 @@
         <div id="modal-success-view" class="hidden">
             <div class="dlg-body">
                 <div style="display:flex;gap:var(--space-3);align-items:center"><span class="bullet green"><svg class="icon" style="stroke-width:2.5"><use href="#i-check"/></svg></span><b style="font-size:var(--text-md)">Trap armed. Download it and plant it.</b></div>
-                <a id="modal-download-link" href="#" download class="btn primary" style="width:100%"><svg class="icon"><use href="#i-download"/></svg><span id="modal-download-text">Download decoy</span></a>
+                <a id="modal-download-link" href="javascript:void(0)" download class="btn primary" style="width:100%" aria-disabled="true"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span id="modal-download-text">Download decoy</span></a>
                 <div class="field">
                     <label class="label" for="modal-canary-url-display">Callback URL (keep private)</label>
                     <div class="readonly-copy">
@@ -557,7 +562,7 @@
     <dialog class="modal" id="password-modal" aria-labelledby="password-title">
         <div class="dlg-head">
             <h2 id="password-title">Change password</h2>
-            <button class="btn sm" type="button" data-close id="password-close" aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+            <button class="btn sm" type="button" data-close id="password-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <form id="password-form" novalidate>
             <div class="dlg-body">
@@ -587,7 +592,7 @@
     <dialog class="modal wide" id="operators-modal" aria-labelledby="operators-title">
         <div class="dlg-head">
             <h2 id="operators-title">Operators</h2>
-            <button class="btn sm" type="button" data-close aria-label="Close"><svg class="icon"><use href="#i-x"/></svg></button>
+            <button class="btn sm" type="button" data-close aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <div class="dlg-body">
             <p style="color:var(--muted)">Resetting a password signs the operator out everywhere and issues a temporary password. Until they choose a new one, it only lets them reach the change-password screen.</p>
@@ -945,11 +950,11 @@
             $('board-sub').innerText = rows.length === allIncidents.length ? 'newest first' : `${rows.length} of ${allIncidents.length} shown`;
 
             if (!allIncidents.length) {
-                body.innerHTML = `<div class="empty"><span class="bullet ghost"></span><b>The line is quiet.</b><span>No decoy has been touched yet. Deploy a trap and plant it where an intruder would look; hits appear here within seconds.</span><button class="btn primary" type="button" data-action="deploy"><svg class="icon"><use href="#i-plus"/></svg>Deploy trap</button></div>`;
+                body.innerHTML = `<div class="empty"><span class="bullet ghost" aria-hidden="true">OK</span><b>Line clear · no active intrusions</b><span>No decoy has been touched yet. Deploy a trap and plant it where an intruder would look; hits appear here within seconds.</span><button class="btn primary" type="button" data-action="deploy"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Deploy trap</button></div>`;
                 return;
             }
             if (!rows.length) {
-                body.innerHTML = `<div class="empty"><span class="bullet ghost"></span><b>No incidents match.</b><span>Clear the filter or lower the threat threshold.</span></div>`;
+                body.innerHTML = `<div class="empty"><span class="bullet ghost" aria-hidden="true">0</span><b>No matching incidents</b><span>Clear the filter or lower the threat threshold.</span></div>`;
                 return;
             }
 
@@ -958,7 +963,7 @@
                 const line = lineOf(inc);
                 const safeIp = sanitizeJsArg(inc.attacker_ip);
                 const c = coordsOf(inc);
-                const locate = c ? `<button class="btn sm" type="button" data-locate="${Number(inc.id)}" aria-label="Locate ${escapeHtml(inc.attacker_ip)} on the map" title="Locate on map"><svg class="icon"><use href="#i-pin"/></svg></button>` : '';
+                const locate = c ? `<button class="btn sm" type="button" data-locate="${Number(inc.id)}" aria-label="Locate ${escapeHtml(inc.attacker_ip)} on the map" title="Locate on map"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></button>` : '';
                 return `
                     <div class="dep${freshIds && freshIds.has(inc.id) ? ' fresh' : ''}${openIncidentId === inc.id ? ' selected' : ''}" role="listitem" tabindex="0" data-id="${Number(inc.id)}" aria-label="${escapeHtml(inc.attacker_ip)}, threat ${escapeHtml(inc.threat_score)}, ${escapeHtml(place(inc))}">
                         <span class="bullet ${line}">${escapeHtml(inc.threat_score)}</span>
@@ -968,7 +973,7 @@
                         <time datetime="${escapeHtml(inc.timestamp)}">${escapeHtml(utcTime(inc.timestamp))}<span>${escapeHtml(utcDateLabel(inc.timestamp))}</span></time>
                         <div class="row-actions col-actions">
                             ${locate}
-                            <button class="btn sm" type="button" data-isolate="${safeIp}" aria-label="Isolate ${escapeHtml(inc.attacker_ip)}" title="Isolate IP"><svg class="icon"><use href="#i-block"/></svg></button>
+                            <button class="btn sm" type="button" data-isolate="${safeIp}" aria-label="Isolate ${escapeHtml(inc.attacker_ip)}" title="Isolate IP"><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg></button>
                         </div>
                     </div>`;
             }).join('') + (rows.length > shown.length ? `<div class="board-more"><button class="btn sm" type="button" data-more>Show ${Math.min(25, rows.length - shown.length)} more</button><span>${shown.length} of ${rows.length}</span></div>` : '');
@@ -982,7 +987,7 @@
         function renderTokens(tokens) {
             const tbody = $('tokens-table-body');
             if (!tokens.length) {
-                tbody.innerHTML = '<tr><td colspan="6"><div class="empty" style="padding:var(--space-6) 0"><span class="bullet ghost"></span><b>No traps yet.</b><span>Deploy your first decoy and plant it somewhere an intruder would look.</span><button class="btn primary" type="button" data-action="deploy"><svg class="icon"><use href="#i-plus"/></svg>Deploy trap</button></div></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6"><div class="empty" style="padding:var(--space-6) 0"><span class="bullet ghost" aria-hidden="true">0</span><b>No active traps yet.</b><span>Deploy your first decoy and plant it somewhere an intruder would look.</span><button class="btn primary" type="button" data-action="deploy"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Deploy trap</button></div></td></tr>';
                 return;
             }
             const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.is_admin);
@@ -999,7 +1004,7 @@
                     <td class="hide-sm" style="font-family:var(--font-mono);font-size:var(--text-xs)">${escapeHtml((t.created_at || '').substring(0, 10))}</td>
                     <td class="hide-sm" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);font-size:var(--text-xs);color:var(--muted)" title="${escapeHtml(canaryUrl)}">${escapeHtml(canaryUrl || 'File tripwire')}</td>
                     <td><div class="t-actions">
-                        <a class="btn sm" href="/api/tokens/${safeTokenId}/download" download><svg class="icon"><use href="#i-download"/></svg>Download</a>
+                        <a class="btn sm" href="/api/tokens/${safeTokenId}/download" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</a>
                         ${canaryUrl ? `<button class="btn sm" type="button" data-copy="${escapeHtml(canaryUrl)}" data-copy-label="Callback URL copied">Copy URL</button>` : ''}
                     </div></td>
                 </tr>`;
@@ -1295,10 +1300,10 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
                     </div>
                 </div>
                 <div class="d-actions">
-                    <button class="btn sm danger" type="button" data-isolate="${sanitizeJsArg(inc.attacker_ip)}" ${sum.is_safelisted ? 'disabled title="Safelisted addresses cannot be isolated"' : ''}><svg class="icon"><use href="#i-block"/></svg>Isolate</button>
-                    <button class="btn sm" type="button" data-safelist="${sanitizeJsArg(inc.attacker_ip)}" ${sum.is_safelisted ? 'disabled' : ''}><svg class="icon"><use href="#i-shield"/></svg>Safelist</button>
-                    <button class="btn sm" type="button" data-copy-ioc><svg class="icon"><use href="#i-copy"/></svg>Copy IOC</button>
-                    <button class="btn sm" type="button" data-copy-json><svg class="icon"><use href="#i-copy"/></svg>JSON</button>
+                    <button class="btn sm danger" type="button" data-isolate="${sanitizeJsArg(inc.attacker_ip)}" ${sum.is_safelisted ? 'disabled title="Safelisted addresses cannot be isolated"' : ''}><svg class="icon" aria-hidden="true"><use href="#i-block"/></svg>Isolate</button>
+                    <button class="btn sm" type="button" data-safelist="${sanitizeJsArg(inc.attacker_ip)}" ${sum.is_safelisted ? 'disabled' : ''}><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Safelist</button>
+                    <button class="btn sm" type="button" data-copy-ioc><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy IOC</button>
+                    <button class="btn sm" type="button" data-copy-json><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>JSON</button>
                 </div>
 
                 <section class="d-sec" style="--line-color:${color}">
@@ -1325,7 +1330,7 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
                         ${fact('ASN', inc.geo_asn, true)}
                         ${fact('Coordinates', c ? c[0].toFixed(3) + ', ' + c[1].toFixed(3) : '', true)}
                     </dl>
-                    ${c ? `<div id="drawer-map" aria-label="Origin map"></div><div style="margin-top:var(--space-3)"><button class="btn sm" type="button" data-locate="${Number(inc.id)}"><svg class="icon"><use href="#i-pin"/></svg>Show on attack map</button></div>` : ''}
+                    ${c ? `<div id="drawer-map" aria-label="Origin map"></div><div style="margin-top:var(--space-3)"><button class="btn sm" type="button" data-locate="${Number(inc.id)}"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Show on attack map</button></div>` : ''}
                 </section>
 
                 <section class="d-sec">
@@ -1436,7 +1441,7 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
                 html += '<li class="group" role="presentation">Commands</li>';
                 cmds.forEach((c) => {
                     const idx = paletteItems.push({ run: c.run }) - 1;
-                    html += `<li role="option" id="pal-${idx}" data-idx="${idx}" aria-selected="false"><svg class="icon"><use href="#i-arrow"/></svg>${escapeHtml(c.label)}<span class="meta">${escapeHtml(c.meta)}</span></li>`;
+                    html += `<li role="option" id="pal-${idx}" data-idx="${idx}" aria-selected="false"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>${escapeHtml(c.label)}<span class="meta">${escapeHtml(c.meta)}</span></li>`;
                 });
             }
             if (!paletteItems.length) html = `<li class="palette-empty" role="presentation">Nothing matches “${escapeHtml(q)}”.</li>`;
@@ -1575,7 +1580,7 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
                     const pending = u.must_change_password ? '<div style="color:var(--muted);font-size:var(--text-xs)">Temporary password issued</div>' : '';
                     const action = (isAdmin || self)
                         ? '<span style="color:var(--faint);font-size:var(--text-xs)">Managed by environment</span>'
-                        : `<button class="btn sm" type="button" data-reset-user="${escapeHtml(u.id)}" data-reset-email="${escapeHtml(u.email)}"><svg class="icon"><use href="#i-key"/></svg>Reset password</button>`;
+                        : `<button class="btn sm" type="button" data-reset-user="${escapeHtml(u.id)}" data-reset-email="${escapeHtml(u.email)}"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>Reset password</button>`;
                     return `<tr>
                         <td><b>${escapeHtml(u.email)}</b>${pending}</td>
                         <td><span class="role-tag${isAdmin ? ' admin' : ''}">${isAdmin ? 'Admin' : 'Operator'}</span></td>
