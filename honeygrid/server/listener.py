@@ -397,7 +397,8 @@ def process_incident_async(
 async def index_root(request: Request):
     """Sends signed-in operators to the dashboard; everyone else browsing gets the product landing page."""
     accept = request.headers.get("accept", "")
-    if "text/html" in accept:
+    # Link-preview bots often send no Accept header, so only an explicit JSON request gets JSON
+    if "text/html" in accept or "application/json" not in accept:
         user = get_current_user(request)
         if user:
             return RedirectResponse(url="/dashboard", status_code=302)

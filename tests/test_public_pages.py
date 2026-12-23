@@ -59,6 +59,13 @@ class PublicPagesTest(unittest.TestCase):
             res = self.client.get(path)
             self.assertEqual((res.status_code, res.headers["content-type"]), (200, kind), path)
 
+    def test_link_preview_bots_get_the_page_and_its_card(self):
+        for accept in ("*/*", ""):
+            for path in ("/", "/demo"):
+                res = self.client.get(path, headers={"accept": accept, "user-agent": "Discordbot/2.0"})
+                self.assertIn('property="og:image"', res.text, (path, accept))
+        self.assertEqual(self.client.get("/", headers={"accept": "application/json"}).json()["status"], "active")
+
     def test_decoy_page_carries_no_branding(self):
         res = self.client.get("/t/ref_unknown", headers=BROWSER)
         self.assertEqual(res.status_code, 401)
