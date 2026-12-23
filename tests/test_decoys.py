@@ -45,7 +45,8 @@ def wait_until(condition, timeout=8.0):
 class DecoyTestCase(unittest.TestCase):
     def setUp(self):
         init_db()
-        self.dir = Path(tempfile.mkdtemp())
+        # Decoys store resolved paths; TEMP can be a Windows short name such as RUNNER~1
+        self.dir = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
         for limiter_key in ("127.0.0.1", "testclient"):
             canary_limiter.record_success(limiter_key)
