@@ -220,11 +220,11 @@
                     <p class="deck">Each decoy is generated in the console and carries its own tripwire. Plant them where an attacker goes looking for secrets.</p>
                 <ol class="stations">
                     <li class="station"><i></i><b>Canary URL</b><span>Links in wikis, tickets and internal docs that record whoever follows them.</span></li>
-                    <li class="station"><i></i><b>PDF beacon</b><span>A document that reports back when it is opened in a reader.</span></li>
+                    <li class="station"><i></i><b>PDF beacon</b><span>A document that reports back when its link is followed, and on opening in readers that allow it.</span></li>
                     <li class="station"><i></i><b>AWS IAM keys</b><span>A convincing <code>~/.aws/credentials</code> file for infostealers and insiders.</span></li>
                     <li class="station"><i></i><b>.env secrets</b><span>Database and API credentials dropped into projects and backups.</span></li>
                     <li class="station"><i></i><b>Git repository</b><span>A decoy repo whose remote trips on <code>git fetch</code> or <code>git pull</code>.</span></li>
-                    <li class="station"><i></i><b>KeePass vault</b><span>A <code>passwords.kdbx</code> on a desktop or share that alerts when inspected.</span></li>
+                    <li class="station"><i></i><b>KeePass vault</b><span>A <code>passwords.kdbx</code> that alerts when opened, copied or moved, on machines running the watcher.</span></li>
                 </ol>
                 </div>
             </div>

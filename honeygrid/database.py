@@ -4,6 +4,7 @@ import secrets
 import ipaddress
 import sqlite3
 import json
+from functools import lru_cache
 from typing import List, Optional, Dict, Any, Tuple
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -23,9 +24,15 @@ def get_db_path() -> str:
     ):
         return "/tmp/honeygrid.db"
     
-    # Try testing writability of configured path
+    return _writable_db_path(settings.HONEYGRID_DB_PATH)
+
+
+@lru_cache(maxsize=None)
+def _writable_db_path(configured: str) -> str:
+    """Checked once per path: when every query did this, two threads could collide on the probe file and
+    one of them would silently read or write the /tmp database instead, losing incidents."""
     try:
-        p = Path(settings.HONEYGRID_DB_PATH)
+        p = Path(configured)
         p.parent.mkdir(parents=True, exist_ok=True)
         test_file = p.parent / ".perm_check"
         with open(test_file, "w") as f:

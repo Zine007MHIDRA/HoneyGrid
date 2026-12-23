@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Dict, Any, Tuple, Optional
 from honeygrid.config import settings
+from honeygrid.core.git_decoy import build_git_repo_files
 from honeygrid.models import Token
 from honeygrid.database import save_token
 
@@ -15,9 +16,17 @@ def generate_unique_token_id(prefix: str = "hg") -> str:
     rand_chars = ''.join(secrets.choice(string.ascii_lowercase + string.digits) for _ in range(12))
     return f"{prefix}_{rand_chars}"
 
+def write_decoy_file(path: Path, content: bytes):
+    """Saves the server-side copy. Read-only hosts (Vercel) can't, but the download still works there."""
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+    except OSError as e:
+        print(f"[!] Could not write decoy to disk ({e}); it is still available as a download.")
+
 def create_web_canary_token(label: str, description: str = "", owner_id: Optional[str] = None, owner_email: Optional[str] = None) -> Tuple[Token, str]:
     """Generates an HTTP canary link."""
-    token_id = generate_unique_token_id("canary")
+    token_id = generate_unique_token_id("ref")
     canary_url = f"{settings.HONEYGRID_BASE_URL}/t/{token_id}"
     
     token = Token(
@@ -116,34 +125,16 @@ def create_honeyfile_tripwire(filepath: str, label: str, description: str = "", 
 
 def create_git_honeytoken(target_dir: str, label: str = "Internal-Git-Decoy", owner_id: Optional[str] = None, owner_email: Optional[str] = None) -> Tuple[Token, str]:
     """
-    Generates a decoy Git repository containing a canary remote URL in .git/config.
+    Generates a working decoy Git repository whose origin remote is a canary URL.
     When an attacker enters the repo and runs 'git pull' or 'git fetch', the canary trips.
     """
     token_id = generate_unique_token_id("git")
     canary_url = f"{settings.HONEYGRID_BASE_URL}/t/{token_id}?source=git_fetch"
     
     repo_path = Path(target_dir)
-    git_dir = repo_path / ".git"
-    git_dir.mkdir(parents=True, exist_ok=True)
-    
-    git_config_content = f"""[core]
-\trepositoryformatversion = 0
-\tfilemode = false
-\tbare = false
-\tlogallrefupdates = true
-[remote "origin"]
-\turl = {canary_url}
-\tfetch = +refs/heads/*:refs/remotes/origin/*
-[branch "main"]
-\tremote = origin
-\tmerge = refs/heads/main
-"""
-    with open(git_dir / "config", "w") as f:
-        f.write(git_config_content)
-        
-    with open(repo_path / "README.md", "w") as f:
-        f.write("# Internal Infrastructure Automation & Deployment Scripts\nCONFIDENTIAL - Property of Corporate DevSecOps.\n")
-        
+    for name, content in build_git_repo_files(canary_url).items():
+        write_decoy_file(repo_path / name, content)
+
     token = Token(
         id=token_id,
         token_type="git_repo",
@@ -163,15 +154,12 @@ def create_keepass_honeytoken(output_path: str, label: str = "Corporate-KeePass-
     Registers the path with the honeyfile tripwire monitor.
     """
     out_file = Path(output_path)
-    out_file.parent.mkdir(parents=True, exist_ok=True)
-    
     # KeePass 2.x KDBX File Header Magic Bytes: 0x9AA2D903, 0xB54BFB67
     kdbx_signature = b"\x03\xd9\xa2\x9a\x67\xfb\x4b\xb5\x00\x00\x04\x00"
     # Seed plausible random binary structure
     pseudo_encrypted_data = secrets.token_bytes(4096)
     
-    with open(out_file, "wb") as f:
-        f.write(kdbx_signature + pseudo_encrypted_data)
+    write_decoy_file(out_file, kdbx_signature + pseudo_encrypted_data)
         
     token = create_honeyfile_tripwire(
         str(out_file),
@@ -226,20 +214,8 @@ GITHUB_ENTERPRISE_TOKEN=ghp_{secrets.token_urlsafe(32)}
     elif token_type in ("git", "git_repo"):
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
-            git_config = f"""[core]
-\trepositoryformatversion = 0
-\tfilemode = false
-\tbare = false
-\tlogallrefupdates = true
-[remote "origin"]
-\turl = {canary_url}
-\tfetch = +refs/heads/*:refs/remotes/origin/*
-[branch "main"]
-\tremote = origin
-\tmerge = refs/heads/main
-"""
-            zf.writestr(".git/config", git_config)
-            zf.writestr("README.md", "# Internal Automation Scripts\nCONFIDENTIAL - Property of Corporate DevSecOps.\n")
+            for name, content in build_git_repo_files(canary_url).items():
+                zf.writestr(name, content)
         return buf.getvalue(), f"{clean_label}-git-repo.zip", "application/zip"
         
     elif token_type in ("keepass", "honeyfile"):

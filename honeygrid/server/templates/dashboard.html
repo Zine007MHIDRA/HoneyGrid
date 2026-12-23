@@ -1135,11 +1135,11 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
 
         /* ================= Deploy trap ================= */
         const PLACEMENT = {
-            pdf: ['Download canary PDF', 'Save it in Documents, OneDrive or a shared drive. Opening it in a PDF reader reports the reader\'s address and triggers an alert.'],
+            pdf: ['Download canary PDF', 'Save it in Documents, OneDrive or a shared drive. Clicking its link triggers an alert. Some desktop readers also call out on opening; browser viewers don\'t.'],
             env: ['Download decoy .env', 'Drop it into a project folder or backup archive. Any attempt to use its database or sync URL trips the alarm.'],
             aws: ['Download AWS credentials', 'Save it as <code>~/.aws/credentials</code>. Infostealers and insiders hunting for cloud keys trip it immediately.'],
             git: ['Download Git decoy (.zip)', 'Extract it into a dev workspace. A <code>git fetch</code> or <code>git pull</code> against its remote trips the trap.'],
-            keepass: ['Download KeePass vault', 'Place <code>passwords.kdbx</code> on a desktop or file share. Inspecting the vault alerts the SOC.'],
+            keepass: ['Download KeePass vault', 'Place <code>passwords.kdbx</code> on a desktop or file share. To arm it, run <code>python cli.py generate --type file --path "&lt;where you put it&gt;"</code> on that machine and keep <code>python cli.py listen</code> running there. Opening, copying, moving or deleting it then alerts the SOC.'],
             web: ['Download canary shortcut', 'Embed the callback URL in wikis, tickets or confidential docs. Anyone who follows it is fingerprinted.']
         };
 
