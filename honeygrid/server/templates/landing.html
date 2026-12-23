@@ -62,7 +62,7 @@
         .live dd { margin: 2px 0 0; font-weight: 600; font-size: var(--text-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity var(--dur-med) var(--ease-out); }
         .live[data-stage="1"] dd, .live[data-stage="2"] dd { opacity: 0; }
         .live .hit.arrive { animation: arrive 2s var(--ease-out); }
-        @keyframes arrive { from { background: color-mix(in srgb, var(--line-yellow) 30%, var(--surface)); } to { background: var(--surface-2); } }
+        @keyframes arrive { from { background: color-mix(in srgb, var(--line-yellow) 30%, var(--surface)); } }
 
         /* Route line: the signature */
         .route { position: relative; margin-top: var(--space-8); padding-top: 22px; }
@@ -93,15 +93,92 @@
         .prose b { color: var(--ink); }
         .sub-head { margin-top: var(--space-8); margin-bottom: var(--space-4); font-size: var(--text-xl); font-weight: 800; letter-spacing: -0.02em; }
 
-        /* Station index (decoy types) */
-        .stations { list-style: none; margin: 0; padding: 0; position: relative; }
-        .stations::before { content: ""; position: absolute; left: 13px; top: 20px; bottom: 20px; width: 6px; background: var(--line-red); }
-        .station { position: relative; display: grid; grid-template-columns: 32px 22ch 1fr; gap: var(--space-5); align-items: baseline; padding: var(--space-4) 0; border-bottom: 1px solid var(--rule); }
-        .station:last-child { border-bottom: 0; }
-        .station i { width: 32px; height: 32px; border-radius: 50%; background: var(--ground); border: 6px solid var(--line-red); align-self: center; position: relative; z-index: 1; }
-        .station b { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; }
-        .station span { color: var(--muted); }
-        .station code { color: var(--ink-2); }
+        /* The rider leaves the hero and follows the reader down the spine. Sticky does the moving; script only changes its state. */
+        .journey { position: relative; }
+        .rail { display: none; }
+        .motion .rail { position: absolute; top: 0; left: 0; right: 0; height: var(--rail, 0); display: grid; justify-items: start; align-items: start; overflow: clip; pointer-events: none; }
+        .rail > * { grid-area: 1 / 1; position: sticky; top: 42vh; width: 36px; height: 36px; margin-left: -7px; }
+        .rail .tail { z-index: 0; }
+        .rail .tail::before { content: ""; position: absolute; left: 15px; bottom: 50%; width: 6px; height: 9999px; background: var(--ink); transition: background var(--dur-slow) var(--ease-out); }
+        .rail .bullet { --b: 36px; z-index: 2; background: var(--ground); color: var(--ink); box-shadow: 0 0 0 4px var(--ground), inset 0 0 0 5px var(--ink); transition: background var(--dur-med) var(--ease-out), color var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out); }
+        .rail[data-at="3"] .bullet, .rail[data-at="4"] .bullet { background: var(--line-red); color: var(--on-red); box-shadow: 0 0 0 4px var(--ground), inset 0 0 0 5px var(--line-red); }
+        .rail[data-at="3"] .tail::before, .rail[data-at="4"] .tail::before { background: var(--line-red); }
+        .rail[data-at="4"] .bullet { font-size: 12px; box-shadow: 0 0 0 4px var(--ground), inset 0 0 0 4px var(--ink); }
+
+        /* Decoys: pick one, see what the intruder sees, trip it */
+        .traps { display: grid; grid-template-columns: minmax(200px, 4fr) minmax(0, 8fr); gap: var(--space-6); align-items: stretch; }
+        .stations { position: relative; display: grid; align-content: space-between; }
+        .stations::before { content: ""; position: absolute; left: 13px; top: 28px; bottom: 28px; width: 6px; background: var(--ink); }
+        .station { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: var(--space-4); align-items: center; width: 100%; min-height: 56px; padding: 0 var(--space-3) 0 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+        .station:not(:last-child)::after { content: ""; position: absolute; left: 48px; right: 0; bottom: 0; height: 1px; background: var(--rule); }
+        .station i { width: 32px; height: 32px; border-radius: 50%; background: var(--ground); border: 6px solid var(--ink); position: relative; z-index: 1; display: grid; place-items: center; font: 800 13px/1 var(--font-sans); transition: background var(--dur-med) var(--ease-out), border-color var(--dur-med) var(--ease-out); }
+        .station i[data-line] { background: var(--line); border-color: var(--line); color: var(--on); }
+        [data-line="red"] { --line: var(--line-red); --on: var(--on-red); }
+        [data-line="orange"] { --line: var(--line-orange); --on: var(--on-orange); }
+        [data-line="green"] { --line: var(--line-green); --on: var(--on-green); }
+        .station b { font-size: var(--text-lg); font-weight: 700; letter-spacing: -0.01em; color: var(--muted); transition: color var(--dur-fast) var(--ease-out); }
+        .station:hover b, .station[aria-selected="true"] b { color: var(--ink); }
+        .station[aria-selected="true"] b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+
+        .trap { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; border: var(--rule-w) solid var(--ink); background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+        .trap .demo-bar { min-height: 48px; padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); gap: var(--space-3); }
+        .trap .demo-bar .btn { color: var(--band); background: var(--band-ink); border-color: var(--band-ink); min-width: 84px; }
+        .trap .demo-bar .btn:hover { background: #FFFFFF; }
+        .trap .demo-bar :focus-visible { outline-color: var(--line-yellow); }
+        .trap-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        /* Every scene shares one cell, so the panel is as tall as the tallest and never jumps */
+        .scenes { display: grid; min-width: 0; }
+        .scene { grid-area: 1 / 1; min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; visibility: hidden; }
+        .scene.on { visibility: visible; }
+        .scene .view { padding: var(--space-5); min-width: 0; }
+        .scene pre { margin: 0; font: 500 var(--text-sm)/1.85 var(--font-mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .scene pre .c { color: var(--muted); }
+        .scene .note { padding: 0 var(--space-5) var(--space-5); color: var(--muted); max-width: 64ch; }
+        /* The tripwire: the one part of the bait that calls home */
+        .wire { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+        .trap.tripped .scene.on .wire { background: var(--line); color: var(--on); text-decoration-color: transparent; box-shadow: 0 0 0 3px var(--line); }
+        .page { max-width: 420px; }
+        .page h3 { font-size: var(--text-lg); font-weight: 700; }
+        .page p { margin-top: var(--space-3); color: var(--ink-2); }
+        .page hr { border: 0; height: 8px; margin: var(--space-3) 0 0; background: var(--rule); }
+        .page hr.s { width: 62%; }
+        .files { width: 100%; border-collapse: collapse; }
+        .files th { text-align: left; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 0 var(--space-3) var(--space-2) 0; border-bottom: 1px solid var(--rule); }
+        .files td { padding: var(--space-3) var(--space-3) var(--space-3) 0; border-bottom: 1px solid var(--rule); color: var(--ink-2); }
+        .files td:last-child, .files th:last-child { text-align: right; padding-right: 0; }
+
+        .verdict { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; min-height: 76px; padding: var(--space-3) var(--space-4); border-top: var(--rule-w) solid var(--rule); background: var(--surface); }
+        .verdict .bullet { --b: 40px; }
+        .verdict .bullet[data-line] { background: var(--line); color: var(--on); box-shadow: none; }
+        .verdict .ip { font-weight: 700; font-size: var(--text-md); }
+        .verdict .ip.id { font-family: var(--font-mono); font-weight: 600; }
+        .verdict .sub { color: var(--muted); font-size: var(--text-xs); }
+        .verdict .state { font-size: var(--text-xs); font-weight: 600; color: var(--muted); text-align: right; }
+        .verdict.arrive { animation: arrive 2s var(--ease-out); }
+
+        /* Route map: where touches come from, drawn as a transit map */
+        .metro { margin: var(--space-7) 0 0; }
+        .metro svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .metro .land { fill: var(--surface-2); }
+        .metro .way { fill: none; stroke: var(--line); stroke-width: 6; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+        .metro .from circle { fill: var(--line); }
+        .metro .from text { font: 800 13px var(--font-sans); fill: var(--on); text-anchor: middle; }
+        .metro .from text.city { font-size: 15px; font-weight: 700; fill: var(--ink); }
+        .metro .from text.net { font-size: 12px; font-weight: 500; fill: var(--muted); }
+        .metro text.end { text-anchor: end; }
+        .metro text.start { text-anchor: start; }
+        .metro .hub rect { fill: var(--ground); stroke: var(--ink); stroke-width: 6; }
+        .metro .hub text { font: 800 17px var(--font-sans); fill: var(--ink); text-anchor: middle; }
+        .metro .from { transition: opacity var(--dur-med) var(--ease-out); }
+        .metro svg:has(.from:hover) .from:not(:hover) { opacity: 0.22; }
+        .metro figcaption { margin-top: var(--space-4); color: var(--muted); font-size: var(--text-xs); }
+        .metro .key { display: none; }
+        .motion .metro:not(.run) .way { stroke-dashoffset: 1; }
+        .motion .metro:not(.run) .mark { opacity: 0; }
+        .motion .metro.run .way { animation: travel 1.5s cubic-bezier(0.65, 0, 0.35, 1) both; animation-delay: calc(var(--i) * 170ms + 150ms); }
+        .motion .metro.run .mark { animation: appear var(--dur-med) var(--ease-out) both; animation-delay: calc(var(--i) * 170ms); }
+        @keyframes travel { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 
         /* Proof: synthetic console */
         .demo { display: grid; grid-template-columns: 7fr 5fr; border: var(--rule-w) solid var(--ink); background: var(--surface); box-shadow: var(--shadow); }
@@ -135,6 +212,12 @@
         .dd-line .n { position: absolute; left: -64px; top: 10px; width: 18px; text-align: right; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--faint); }
         .dd-line b { font-weight: 700; }
         .dd-line span { display: block; color: var(--muted); font-size: var(--text-xs); font-family: var(--font-mono); }
+        /* Details fill in when the rider reaches Identify */
+        .motion .demo-drawer.wait li, .motion .demo-drawer.wait .sub { opacity: 0; }
+        .motion .demo-drawer.fill li, .motion .demo-drawer.fill .sub { animation: appear var(--dur-slow) var(--ease-out) both; }
+        .motion .demo-drawer.fill li:nth-child(1) { animation-delay: 250ms; }
+        .motion .demo-drawer.fill li:nth-child(2) { animation-delay: 650ms; }
+        .motion .demo-drawer.fill li:nth-child(3) { animation-delay: 1050ms; }
         .synthetic { margin-top: var(--space-3); color: var(--faint); font-size: var(--text-xs); }
 
         /* Telemetry spec */
@@ -147,6 +230,9 @@
         .spec li:last-child { border-bottom: 0; }
 
         /* Containment: departure rows, not a card trio */
+        .contained { border: var(--rule-w) solid var(--ink); margin-bottom: var(--space-7); }
+        .contained .verdict { border-top: 0; }
+        .bullet.plain { background: var(--ink); color: var(--ground); }
         .rows { list-style: none; margin: 0; padding: 0; border-top: var(--rule-w) solid var(--ink); }
         .rows li { display: grid; grid-template-columns: 48px 24ch minmax(0, 1fr); gap: var(--space-5); align-items: center; padding: var(--space-5) 0; border-bottom: 1px solid var(--rule); }
         .rows .bullet { --b: 40px; font-size: 17px; }
@@ -171,6 +257,7 @@
             .hero h1 { font-size: clamp(44px, 9vw, 80px); }
             .leg-inner { grid-template-columns: 120px minmax(0, 1fr); }
             .demo { grid-template-columns: 1fr; }
+            .traps { grid-template-columns: 1fr; gap: var(--space-5); }
             .demo-board { border-right: 0; border-bottom: var(--rule-w) solid var(--rule); }
             .spec { grid-template-columns: repeat(2, 1fr); }
             .spec > div:nth-child(3) { padding-left: 0; border-left: 0; }
@@ -201,8 +288,17 @@
             .prose { font-size: var(--text-md); }
             .rows li { grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3) var(--space-4); }
             .rows li p { grid-column: 2; }
-            .station { grid-template-columns: 32px 1fr; }
-            .station span { grid-column: 2; }
+            .station { min-height: 48px; }
+            .scene .view { padding: var(--space-4); }
+            .scene .note { padding: 0 var(--space-4) var(--space-4); }
+            .files .opt { display: none; }
+            /* City names would be too small to read here, so they move to a key under the map */
+            .metro .way { stroke-width: 8; }
+            .metro .from text, .metro .hub text { display: none; }
+            .metro .from circle { r: 17px; }
+            .metro .key { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2) var(--space-4); list-style: none; margin: var(--space-4) 0 0; padding: 0; }
+            .metro .key li { display: flex; align-items: center; gap: var(--space-2); font-weight: 600; }
+            .metro .key .bullet { background: var(--line); color: var(--on); }
             .dep { grid-template-columns: 30px minmax(0, 1fr) 48px; }
             .dep .to { display: none; }
             .live .dep { grid-template-columns: 40px minmax(0, 1fr) auto; }
@@ -279,15 +375,40 @@
                 <span class="leg-dot" aria-hidden="true"></span><span class="leg-name" aria-hidden="true">Plant</span>
                 <div class="leg-body">
                     <h2 id="leg-plant">Six decoys, one line.</h2>
-                    <p class="deck">Each decoy is generated in the console and carries its own tripwire. Plant them where an attacker goes looking for secrets.</p>
-                <ol class="stations">
-                    <li class="station"><i></i><b>Canary URL</b><span>Links in wikis, tickets and internal docs that record whoever follows them.</span></li>
-                    <li class="station"><i></i><b>PDF beacon</b><span>A document that reports back when its link is followed, and on opening in readers that allow it.</span></li>
-                    <li class="station"><i></i><b>AWS IAM keys</b><span>A convincing <code>~/.aws/credentials</code> file. It trips when the URL in its comment is visited, not when the key is used.</span></li>
-                    <li class="station"><i></i><b>.env secrets</b><span>Database and API credentials for projects and backups. It trips when the sync URL inside is requested.</span></li>
-                    <li class="station"><i></i><b>Git repository</b><span>A decoy repo whose remote trips on <code>git fetch</code> or <code>git pull</code>.</span></li>
-                    <li class="station"><i></i><b>KeePass vault</b><span>A <code>passwords.kdbx</code> that alerts when opened, copied or moved, on machines running the watcher.</span></li>
-                </ol>
+                    <p class="deck">Pick a decoy to see what an intruder would find. The underlined part is the tripwire. Trip it and see what you would learn.</p>
+                <div class="traps">
+                    <div class="stations" role="tablist" aria-label="Decoy types" aria-orientation="vertical">
+                        <button class="station" type="button" role="tab" id="tab-0" aria-controls="scene-0" aria-selected="false" tabindex="-1"><i></i><b>Canary URL</b></button>
+                        <button class="station" type="button" role="tab" id="tab-1" aria-controls="scene-1" aria-selected="false" tabindex="-1"><i></i><b>PDF beacon</b></button>
+                        <button class="station" type="button" role="tab" id="tab-2" aria-controls="scene-2" aria-selected="true" tabindex="0"><i></i><b>AWS IAM keys</b></button>
+                        <button class="station" type="button" role="tab" id="tab-3" aria-controls="scene-3" aria-selected="false" tabindex="-1"><i></i><b>.env secrets</b></button>
+                        <button class="station" type="button" role="tab" id="tab-4" aria-controls="scene-4" aria-selected="false" tabindex="-1"><i></i><b>Git repository</b></button>
+                        <button class="station" type="button" role="tab" id="tab-5" aria-controls="scene-5" aria-selected="false" tabindex="-1"><i></i><b>KeePass vault</b></button>
+                    </div>
+                    <div class="trap" id="trap">
+                        <div class="demo-bar"><span class="trap-name" id="trap-name">~/.aws/credentials</span><em>sample</em><button class="btn sm" type="button" id="trip">Trip it</button></div>
+                        <div class="scenes">
+                            <div class="scene" role="tabpanel" id="scene-0" aria-labelledby="tab-0" data-name="Wiki page: Finance systems" data-tool="Firefox" data-did="followed the link in the wiki" data-who="203.0.113.9" data-net="Home ISP · Lyon, FR" data-line="green" data-score="15"><div class="view"><div class="page"><h3>Finance systems</h3><p>Month-end access for the finance team.</p><hr><hr class="s"><p>Admin console: <span class="wire">open the internal login</span></p><hr><hr class="s"></div></div><p class="note">A link for wikis, tickets and internal docs. It records whoever follows it.</p></div>
+                            <div class="scene" role="tabpanel" id="scene-1" aria-labelledby="tab-1" data-name="payroll-q4.pdf" data-tool="Chrome" data-did="followed the link in payroll-q4.pdf" data-who="198.51.100.7" data-net="VPN · Amsterdam, NL" data-line="orange" data-score="65"><div class="view"><div class="page"><h3>Q4 compensation review</h3><p>Confidential. Do not forward.</p><hr><hr><hr class="s"><p><span class="wire">Open the full document</span></p><hr><hr class="s"></div></div><p class="note">It reports back when its link is followed, and on opening in readers that allow it.</p></div>
+                            <div class="scene on" role="tabpanel" id="scene-2" aria-labelledby="tab-2" data-name="~/.aws/credentials" data-tool="cURL CLI" data-did="requested the URL in aws-prod-keys" data-who="203.0.113.42" data-net="Tor exit · Frankfurt, DE" data-line="red" data-score="95"><div class="view"><pre>[default]
+aws_access_key_id = AKIA••••••••••••••••
+aws_secret_access_key = ••••••••••••••••••••••••
+<span class="c"># Verify access at </span><span class="wire">https://••••••••••••</span>
+region = us-east-1</pre></div><p class="note">It trips when the URL in its comment is visited, not when the key is used.</p></div>
+                            <div class="scene" role="tabpanel" id="scene-3" aria-labelledby="tab-3" data-name="billing-service/.env" data-tool="Go client" data-did="requested the sync URL in billing.env" data-who="192.0.2.180" data-net="Datacenter · Ashburn, US" data-line="orange" data-score="50"><div class="view"><pre>NODE_ENV=production
+PORT=443
+DATABASE_URL=postgres://••••••••@db.internal/prod
+INTERNAL_API_SYNC_URL=<span class="wire">https://••••••••••••</span>
+STRIPE_SECRET_KEY=••••••••••••••••••••</pre></div><p class="note">Database and API credentials for projects and backups. It trips when the sync URL inside is requested.</p></div>
+                            <div class="scene" role="tabpanel" id="scene-4" aria-labelledby="tab-4" data-name="infra-terraform" data-tool="Git" data-did="ran git fetch in infra-terraform" data-who="203.0.113.77" data-net="Tor exit · Tokyo, JP" data-line="red" data-score="95"><div class="view"><pre><span class="c">$</span> cd infra-terraform
+<span class="c">$</span> git status
+nothing to commit, working tree clean
+<span class="c">$</span> <span class="wire">git fetch</span></pre></div><p class="note">A working repo whose remote is the tripwire. It trips on <code>git fetch</code> or <code>git pull</code>.</p></div>
+                            <div class="scene" role="tabpanel" id="scene-5" aria-labelledby="tab-5" data-name="Shared drive: IT" data-tool="File access" data-did="passwords.kdbx was opened or copied" data-who="This computer" data-net="Local file access" data-line="green" data-score="15"><div class="view"><table class="files"><thead><tr><th>Name</th><th class="opt">Modified</th><th>Size</th></tr></thead><tbody><tr><td>network-diagram.vsdx</td><td class="opt">12 Nov</td><td>1.2 MB</td></tr><tr><td><span class="wire">passwords.kdbx</span></td><td class="opt">3 Dec</td><td>2 KB</td></tr><tr><td>vpn-setup.docx</td><td class="opt">9 Oct</td><td>88 KB</td></tr></tbody></table></div><p class="note">It alerts when opened, copied or moved, on machines running the watcher.</p></div>
+                        </div>
+                        <div class="verdict" id="trap-verdict" role="status"><span class="bullet ghost"></span><div><div class="ip">Armed</div><div class="sub">Nobody has touched this decoy.</div></div><div class="state">Waiting</div></div>
+                    </div>
+                </div>
                 </div>
             </div>
         </section>
@@ -298,6 +419,15 @@
                 <div class="leg-body">
                     <h2 id="leg-trip" class="statement">Nothing legitimate touches a decoy.</h2>
                     <p class="prose">Detection that watches real traffic has to guess what is malicious. A decoy has no legitimate users, so <b>there is no baseline to tune</b> and no threshold to calibrate: the moment one is opened, fetched or followed, the trip itself is the signal. It arrives <b>identified</b>, and <b>containment sits beside the evidence</b> that justifies it.</p>
+                    <figure class="metro" id="metro">
+                        <svg viewBox="0 0 1000 446" role="img" aria-label="Sample map: seven addresses, each on its own line to one decoy. Frankfurt (Tor exit, score 95), Amsterdam (VPN, score 65), Ashburn (Datacenter, score 50), São Paulo (VPN, score 65), Mumbai (Home ISP, score 15), Tokyo (Tor exit, score 95), Singapore (Datacenter, score 50).">
+                            <path class="land" d="M8 16L16 8L120 8L136 24L168 24L144 48L128 48L160 80L176 80L184 72L184 48L192 56L224 56L248 80L256 80L232 104L224 104L208 120L192 136L192 144L176 160L168 160L176 168L176 184L160 168L160 160L152 168L112 168L112 200L144 200L160 216L160 224L184 248L168 232L152 232L120 200L88 200L56 168L56 160L32 136L24 128L24 96L0 72L8 64ZM184 248L192 240L240 240L272 272L280 272L304 296L336 296L320 312L320 344L296 368L288 368L256 400L256 408L232 432L224 432L216 440L216 448L192 448L200 440L200 384L208 376L208 344L168 304L168 296L184 280ZM264 8L376 8L368 16L368 24L344 48L304 48L288 32L272 32L264 24ZM432 144L440 136L488 136L504 152L528 152L536 160L568 160L584 176L584 200L608 224L608 232L632 232L592 272L592 288L592 336L568 360L568 368L552 384L552 400L520 400L496 376L496 344L496 296L480 280L480 256L424 256L392 224L400 216L400 192L432 160ZM424 112L424 136L448 136L472 112L496 112L512 128L512 136L520 128L528 128L536 136L552 120L576 144L584 144L576 152L576 160L608 192L608 224L624 208L640 208L656 192L664 192L632 160L656 184L688 184L704 200L728 224L728 248L744 232L744 216L768 192L784 208L784 216L800 232L800 248L816 264L808 256L808 224L816 232L832 232L832 200L848 184L872 184L880 176L880 136L888 144L896 144L912 128L912 112L928 96L944 96L952 88L952 56L960 48L1000 48L1000 8L808 8L800 16L704 16L696 24L592 24L576 8L544 8L512 40L496 40L480 56L472 56L480 64L496 64L504 72L520 72L480 72L456 96L448 96L432 112ZM432 88L456 88L448 80L448 56L432 56ZM912 152L920 144L944 144L960 128L960 112L944 112L936 120L936 136L920 152ZM840 264L856 248L864 248L872 256L872 272L856 288L840 288ZM792 256L824 288L824 296L816 296L792 272ZM856 352L872 336L880 336L896 320L912 320L928 320L944 336L952 328L952 312L992 352L992 376L976 392L976 408L968 416L952 416L928 392L912 392L904 400L864 400L856 392ZM608 336L616 328L632 328L616 344L616 368L608 360Z"/>
+                            <g class="from" data-line="red" style="--i:0"><path class="way" pathLength="1" d="M528 92V260"/><g class="mark"><circle cx="528" cy="92" r="15"/><text x="528" y="96.5">95</text><text class="city start" x="550" y="90">Frankfurt</text><text class="net start" x="550" y="106">Tor exit</text></g></g><g class="from" data-line="orange" style="--i:1"><path class="way" pathLength="1" d="M470 84V106L518 154V260"/><g class="mark"><circle cx="470" cy="84" r="15"/><text x="470" y="88.5">65</text><text class="city end" x="448" y="82">Amsterdam</text><text class="net end" x="448" y="98">VPN</text></g></g><g class="from" data-line="orange" style="--i:2"><path class="way" pathLength="1" d="M184 130H296L422 256H520"/><g class="mark"><circle cx="184" cy="130" r="15"/><text x="184" y="134.5">50</text><text class="city start" x="206" y="102">Ashburn</text><text class="net start" x="206" y="118">Datacenter</text></g></g><g class="from" data-line="orange" style="--i:3"><path class="way" pathLength="1" d="M292 361L389 264H520"/><g class="mark"><circle cx="292" cy="361" r="15"/><text x="292" y="365.5">65</text><text class="city start" x="314" y="365">São Paulo</text><text class="net start" x="314" y="381">VPN</text></g></g><g class="from" data-line="green" style="--i:4"><path class="way" pathLength="1" d="M710 190L652 248H520"/><g class="mark"><circle cx="710" cy="190" r="15"/><text x="710" y="194.5">15</text><text class="city start" x="732" y="188">Mumbai</text><text class="net start" x="732" y="204">Home ISP</text></g></g><g class="from" data-line="red" style="--i:5"><path class="way" pathLength="1" d="M944 142L830 256H520"/><g class="mark"><circle cx="944" cy="142" r="15"/><text x="944" y="146.5">95</text><text class="city end" x="922" y="136">Tokyo</text><text class="net end" x="922" y="152">Tor exit</text></g></g><g class="from" data-line="orange" style="--i:6"><path class="way" pathLength="1" d="M838 311L791 264H520"/><g class="mark"><circle cx="838" cy="311" r="15"/><text x="838" y="315.5">50</text><text class="city start" x="860" y="313">Singapore</text><text class="net start" x="860" y="329">Datacenter</text></g></g>
+                            <g class="hub"><rect x="502" y="236" width="42" height="40" rx="20"/><text x="523" y="304">Your decoy</text></g>
+                        </svg>
+                        <ul class="key" aria-hidden="true"><li data-line="red"><span class="bullet sm">95</span>Frankfurt</li><li data-line="orange"><span class="bullet sm">65</span>Amsterdam</li><li data-line="orange"><span class="bullet sm">50</span>Ashburn</li><li data-line="orange"><span class="bullet sm">65</span>São Paulo</li><li data-line="green"><span class="bullet sm">15</span>Mumbai</li><li data-line="red"><span class="bullet sm">95</span>Tokyo</li><li data-line="orange"><span class="bullet sm">50</span>Singapore</li></ul>
+                        <figcaption>Sample data. Line colour is the threat score each address would get.</figcaption>
+                    </figure>
                 </div>
             </div>
         </section>
@@ -346,14 +476,16 @@
                 <div class="leg-body">
                     <h2 id="leg-contain">Contain in one decision.</h2>
                     <p class="deck">Alerts reach the team where it already talks, and containment sits beside the evidence.</p>
+                    <div class="contained"><div class="verdict" id="contained"><span class="bullet" data-line="red">95</span><div><div class="ip id">203.0.113.42</div><div class="sub">Tor exit · Frankfurt, DE · 3 hits on 2 decoys</div></div><div class="state">Isolated</div></div></div>
                     <ol class="rows">
-                        <li><span class="bullet red" aria-hidden="true">A</span><b>Discord SOC alerts</b><p>Rich embeds with address, threat level, connection type, ISP and ASN, sent the moment a decoy trips.</p></li>
-                        <li><span class="bullet orange" aria-hidden="true">I</span><b>Isolate the address</b><p>One action writes a Windows Firewall inbound block rule on the sensor host.</p></li>
-                        <li><span class="bullet grey" aria-hidden="true">S</span><b>Operator safe list</b><p>Allowlist your own workstation so tests score zero and can never be isolated by mistake.</p></li>
+                        <li><span class="bullet plain" aria-hidden="true">A</span><b>Discord SOC alerts</b><p>Rich embeds with address, threat level, connection type, ISP and ASN, sent the moment a decoy trips.</p></li>
+                        <li><span class="bullet plain" aria-hidden="true">I</span><b>Isolate the address</b><p>One action writes a Windows Firewall inbound block rule on the sensor host.</p></li>
+                        <li><span class="bullet plain" aria-hidden="true">S</span><b>Operator safe list</b><p>Allowlist your own workstation so tests score zero and can never be isolated by mistake.</p></li>
                     </ol>
                 </div>
             </div>
         </section>
+        <div class="rail wrap" id="rail" data-at="1" aria-hidden="true"><span class="tail"></span><span class="bullet"></span></div>
         </div>
 
         <section class="closer">
@@ -468,6 +600,7 @@
                 row.addEventListener('click', function () {
                     var d = LINES[Number(row.dataset.row)];
                     rows.forEach(function (o) { o.setAttribute('aria-pressed', String(o === row)); });
+                    el('excerpt').classList.remove('wait', 'fill');
                     el('excerpt').style.setProperty('--line', 'var(--line-' + d[0] + ')');
                     el('excerpt').innerHTML = '<div class="dd-head"><span class="bullet lg ' + d[0] + '">' + d[1] + '</span><div><div class="ip">' + d[2] + '</div><div class="sub">' + d[3] + '</div></div></div>' +
                         '<ol class="dd-line' + (d[4].length < 2 ? ' single' : '') + '">' + d[4].map(function (s, i) {
@@ -476,6 +609,100 @@
                         }).join('') + '</ol>';
                 });
             });
+
+            // Decoys: tabs on the left, what the intruder sees on the right.
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('.station'));
+            var scenes = Array.prototype.slice.call(document.querySelectorAll('.scene'));
+            var trap = el('trap'), verdict = el('trap-verdict'), touched = false, current = 2;
+            var tripped = {};
+            function part(root, sel) { return root.querySelector(sel); }
+            function showTrap(flash) {
+                var d = scenes[current].dataset, hit = tripped[current];
+                var bullet = part(verdict, '.bullet');
+                trap.classList.toggle('tripped', !!hit);
+                el('trap-name').textContent = d.name;
+                el('trip').textContent = hit ? 'Reset' : 'Trip it';
+                bullet.className = hit ? 'bullet' : 'bullet ghost';
+                if (hit) bullet.dataset.line = d.line; else delete bullet.dataset.line;
+                bullet.textContent = hit ? d.score : '';
+                part(verdict, '.ip').textContent = hit ? d.who : 'Armed';
+                part(verdict, '.ip').classList.toggle('id', !!hit && /^\d/.test(d.who));
+                part(verdict, '.sub').textContent = hit ? d.did + ' · ' + d.net : 'Nobody has touched this decoy.';
+                part(verdict, '.state').textContent = hit ? d.tool : 'Waiting';
+                verdict.classList.remove('arrive');
+                if (flash) { void verdict.offsetWidth; verdict.classList.add('arrive'); }
+                var dot = part(tabs[current], 'i');
+                if (hit) dot.dataset.line = d.line; else delete dot.dataset.line;
+                dot.textContent = hit ? d.score : '';
+            }
+            function pick(i, focus) {
+                current = i;
+                tabs.forEach(function (t, n) {
+                    t.setAttribute('aria-selected', String(n === i));
+                    t.tabIndex = n === i ? 0 : -1;
+                    scenes[n].classList.toggle('on', n === i);
+                });
+                if (focus) tabs[i].focus();
+                showTrap(false);
+            }
+            tabs.forEach(function (t, i) {
+                t.addEventListener('click', function () {
+                    touched = true;
+                    pick(i);
+                    // Stacked layout: the panel sits below the list, so bring it into view
+                    if (window.matchMedia('(max-width: 960px)').matches) trap.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+                });
+                t.addEventListener('keydown', function (e) {
+                    var to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+                    if (to === undefined) return;
+                    e.preventDefault();
+                    touched = true;
+                    pick((to + tabs.length) % tabs.length, true);
+                });
+            });
+            el('trip').addEventListener('click', function () {
+                touched = true;
+                tripped[current] = !tripped[current];
+                showTrap(tripped[current]);
+            });
+
+            // The journey: the rider changes as it passes each station, and each section answers once.
+            var journey = document.querySelector('.journey'), rail = el('rail'), metro = el('metro');
+            var dots = Array.prototype.slice.call(document.querySelectorAll('.leg-dot'));
+            var detail = el('excerpt'), contained = el('contained'), reached = 0;
+            var LABEL = ['', '', '?', '95', '95'];
+            function measure() {
+                var end = dots[dots.length - 1].getBoundingClientRect();
+                rail.style.setProperty('--rail', Math.round(end.top + end.height / 2 - journey.getBoundingClientRect().top + 18) + 'px');
+            }
+            function travel() {
+                var line = rail.lastElementChild.getBoundingClientRect().top + 19;
+                var at = dots.filter(function (d) { var b = d.getBoundingClientRect(); return b.top + b.height / 2 <= line; }).length || 1;
+                if (rail.dataset.at !== String(at)) { rail.dataset.at = at; rail.lastElementChild.textContent = LABEL[at]; }
+                var box = trap.getBoundingClientRect(), view = window.innerHeight;
+                if (!touched && box.top + box.height / 2 < view * 0.55) { touched = true; tripped[current] = true; showTrap(true); }
+                if (metro.getBoundingClientRect().top < view * 0.7) metro.classList.add('run');
+                if (at > reached) {
+                    reached = at;
+                    if (at >= 3 && detail.classList.contains('wait')) detail.classList.replace('wait', 'fill');
+                    if (at >= 4) { part(contained, '.state').textContent = 'Isolated'; contained.classList.add('arrive'); }
+                }
+            }
+            if (!reduce) {
+                document.documentElement.classList.add('motion');
+                detail.classList.add('wait');
+                part(contained, '.state').textContent = 'Identified';
+                var queued = false;
+                var onScroll = function () {
+                    if (queued) return;
+                    queued = true;
+                    requestAnimationFrame(function () { queued = false; travel(); });
+                };
+                measure();
+                travel();
+                window.addEventListener('scroll', onScroll, { passive: true });
+                if (window.ResizeObserver) new ResizeObserver(function () { measure(); onScroll(); }).observe(journey);
+            }
 
             var resizeTimer;
             window.addEventListener('resize', function () {

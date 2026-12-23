@@ -340,6 +340,15 @@ A line passing through a hexagonal stop with a red centre: a honeycomb cell draw
 ### Hero board
 A framed incident board beside the landing headline. It tells one sample attack in step with the rider: planted at Plant, address at Trip, details and score at Identify, "Isolated" at Contain. All rows are laid out from the start so nothing shifts. It plays once, has a Replay button, and shows the finished state with `prefers-reduced-motion`.
 
+### Scroll rider
+A 36px bullet that follows the reader down the landing spine, held at 42% of the viewport with `position: sticky`, so nothing is animated per frame. Its state tells the attack: an empty ink ring at Plant, "?" at Trip, red 95 at Identify (the spine behind it turns red too), and red inside an ink ring at Contain, where it parks. Each section answers once as it passes: the AWS decoy trips, the map draws, the excerpt fills in, the address is isolated. Under `prefers-reduced-motion` the rider is absent and every section shows its finished state.
+
+### Decoy panel
+Six decoy types as vertical tabs on an ink line, and one framed panel showing what an intruder would find. The tripwire is the underlined part. Tripping it fills the underline, the stop and the verdict row with that hit's threat color; an untouched decoy has no hue. All six scenes share one grid cell, so the panel never changes height. Secrets and callback addresses are always masked.
+
+### Route map
+The world in 45° outlines on surface 2, with one 6px route per sample address running into a single ink interchange. Routes bend only at 45° and run parallel where they share a corridor. Hovering a city dims the others. Below 720px the city names move to a key under the map.
+
 ### Demo strip
 On `/demo` only: a 36px enamel-white strip fixed above the band, labelling the data as a sample. It never scrolls away, so no screenshot of the demo can pass for real incidents.
 
@@ -350,7 +359,7 @@ A ruled document, not a console dump: figures, source addresses with bullets, te
 Dialogs have a 2px ink border, the overlay shadow, a scrim backdrop and an enamel head. Modals rise 12px over 280ms. The command palette is 640px wide with a 56px input, and the selected option inverts to an ink fill. Toasts are enamel-black strips at the bottom right with a small leading bullet.
 
 ### Motion
-One exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`) at 120ms for state changes, 280ms for rises and 520ms for the drawer. On landing, a single red bullet rides the hero route station to station once and holds at Contain. The newest map pin pulses its ring three times. With `prefers-reduced-motion`, everything settles at once and the rider starts at Contain.
+One exponential ease-out (`cubic-bezier(0.16, 1, 0.3, 1)`) at 120ms for state changes, 280ms for rises and 520ms for the drawer. On landing, a single red bullet rides the hero route station to station once and holds at Contain. The newest map pin pulses its ring three times. With `prefers-reduced-motion`, everything settles at once the hero rider starts at Contain, and the scroll rider is not shown.
 
 ## Do's and Don'ts
 
