@@ -2,6 +2,7 @@
 
 **Plant fake secrets. Find out when someone touches them.**
 
+[![Tests](https://github.com/Zine007MHIDRA/HoneyGrid/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Zine007MHIDRA/HoneyGrid/actions/workflows/tests.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688.svg)](https://fastapi.tiangolo.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -173,8 +174,11 @@ Vercel can't watch files or change a firewall. For those, run `python cli.py lis
 ## Tests
 
 ```powershell
+pip install -r requirements-dev.txt
 python -m unittest discover -s tests -t .
 ```
+
+GitHub runs them on Windows and Linux for every pull request and every change to `main`.
 
 The tests use a temporary database and never send Discord alerts. The decoy tests trip decoys for real, including running `git fetch` against a local server and copying a watched file.
 
