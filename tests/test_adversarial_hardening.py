@@ -9,6 +9,7 @@ from starlette.testclient import TestClient
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from honeygrid.config import settings
+from honeygrid.core.audit import log_audit_event
 from honeygrid.core.fingerprint import extract_client_ip
 from honeygrid.core.tor import TorDetector
 from honeygrid.core.threat_intel import analyze_ip_threat
@@ -164,6 +165,7 @@ class TestAdversarialHardening(unittest.TestCase):
         sess = create_session(user.id, expire_hours=1)
         self.client.cookies.set(settings.SESSION_COOKIE_NAME, sess)
 
+        log_audit_event("TEST_EVENT", "SUCCESS", actor=test_email)
         res = self.client.get("/api/audit-logs?limit=10")
         self.assertEqual(res.status_code, 200)
         data = res.json()
