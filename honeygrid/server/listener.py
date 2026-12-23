@@ -1086,16 +1086,17 @@ async def trigger_canary(
 
     accept = headers_dict.get("accept", "")
     
-    # 1. If requested by image / document or explicitly labeled as pdf/pixel
-    if "image" in accept or request.query_params.get("source") == "pdf":
-        return Response(content=TRANSPARENT_GIF_BYTES, media_type="image/gif")
-
-    # 2. If requested by a human browser, serve deceptive corporate 401 page with silent hardware beacon
+    # 1. A person opening the link in a browser gets the deceptive corporate 401 page with its silent
+    #    hardware beacon. Checked first: browsers list image types too when they open a page.
     if "text/html" in accept:
         template = get_template("decoy.html")
         if template:
             html = template.replace("{{ token_id_js }}", json.dumps(token_id)).replace("{{ token_id }}", html_escape(token_id))
             return HTMLResponse(content=html, status_code=401)
+
+    # 2. Embedded as an image, or called by a PDF reader itself
+    if "image" in accept or request.query_params.get("source") == "pdf":
+        return Response(content=TRANSPARENT_GIF_BYTES, media_type="image/gif")
 
     # 3. For API or CLI tools (curl, python), return deceptive JSON error
     return JSONResponse(

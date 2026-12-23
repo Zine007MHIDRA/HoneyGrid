@@ -56,12 +56,12 @@
 | Decoy Vector | Generated Asset | Trigger Mechanism |
 | :--- | :--- | :--- |
 | **Web Canary** | Cryptographic URL endpoint | Attacker visits or curls the URL. |
-| **AWS IAM Key** | `~/.aws/credentials` (`AKIA...`) | Attacker attempts to authenticate against internal gateway. |
+| **AWS IAM Key** | `~/.aws/credentials` (`AKIA...`) | Someone visits the gateway URL in the file's comment. Using the key with AWS itself does not alert. |
 | **Decoy Git Repo** | `.git/config` with canary remote | Attacker runs `git pull` or `git fetch`. |
-| **KeePass Vault** | `Corporate_Passwords_2026.kdbx` | Attacker opens, moves, or copies the database. |
+| **KeePass Vault** | `Corporate_Passwords_2026.kdbx` | Someone opens, copies, moves or deletes it at its registered path, while `cli.py listen` runs on that machine. |
 | **Decoy `.env`** | `.env.production.backup` | Attacker scrapes or tests internal API synchronization URLs. |
-| **Canary PDF** | `Executive_Salaries_Q4_2026.pdf` | Document opens and executes remote beacon. |
-| **Honeyfile** | Local filesystem file tripwire | Windows filesystem watcher detects read/modify events. |
+| **Canary PDF** | `Executive_Salaries_Q4_2026.pdf` | Someone clicks the link inside. Some desktop readers also call out on opening; browser viewers don't. |
+| **Honeyfile** | Local filesystem file tripwire | Same as the KeePass vault, for any file you register with `--type file --path`. No admin rights needed. |
 
 ---
 

@@ -126,7 +126,7 @@ def cmd_generate(args):
             f"[bold green]Decoy KeePass Database Generated![/bold green]\n\n"
             f"[bold cyan]Database Path:[/bold cyan] {path}\n"
             f"[bold cyan]Token ID:[/bold cyan]      {token.id}\n\n"
-            f"[dim]Authentic KDBX 2.x header bytes. Registered with file tripwire monitor.[/dim]",
+            f"[dim]Trips when opened, copied, moved or deleted at this path, while 'python cli.py listen' runs on this machine.[/dim]",
             title="🔐 KeePass Vault Decoy",
             border_style="magenta"
         ))
@@ -155,7 +155,7 @@ def cmd_generate(args):
             f"[bold green]Honeyfile Tripwire Registered![/bold green]\n\n"
             f"[bold cyan]Watched Path:[/bold cyan] {token.metadata.get('target_path')}\n"
             f"[bold cyan]Token ID:[/bold cyan]     {token.id}\n\n"
-            f"[dim]Run 'python cli.py listen' to actively monitor this file for access/modification.[/dim]",
+            f"[dim]Run 'python cli.py listen' to alert when this file is opened, copied, changed, moved or deleted.[/dim]",
             title="📁 Local Honeyfile Tripwire",
             border_style="blue"
         ))
@@ -321,17 +321,8 @@ def cmd_listen():
     import uvicorn
     from honeygrid.watchers.file_watcher import start_honeyfile_monitor
     
-    # Check for honeyfiles to watch
-    all_tokens = list_tokens()
-    honeyfiles = {
-        t.metadata["target_path"]: t
-        for t in all_tokens
-        if t.token_type in ("honeyfile", "keepass_vault") and "target_path" in t.metadata
-    }
-    
-    if honeyfiles:
-        console.print(f"[green][*] Starting local file watcher for {len(honeyfiles)} honeyfiles...[/green]")
-        start_honeyfile_monitor(honeyfiles)
+    # Local file tripwires; decoys registered while this runs are picked up too
+    start_honeyfile_monitor()
 
     console.print(Panel(
         f"[bold green]Starting HoneyGrid Canary Sentinel & SOC Web Dashboard...[/bold green]\n\n"
