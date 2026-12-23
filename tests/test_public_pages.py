@@ -66,6 +66,28 @@ class PublicPagesTest(unittest.TestCase):
                 self.assertIn('property="og:image"', res.text, (path, accept))
         self.assertEqual(self.client.get("/", headers={"accept": "application/json"}).json()["status"], "active")
 
+    def test_landing_shows_every_decoy_with_secrets_masked(self):
+        html = self.client.get("/", headers=BROWSER).text
+        self.assertEqual(html.count('role="tab"'), 6)
+        for i in range(6):
+            self.assertIn(f'aria-controls="scene-{i}"', html)
+            self.assertIn(f'id="scene-{i}"', html)
+        self.assertNotRegex(html, r"AKIA[A-Z0-9]|sk_live_|ghp_")
+
+    def test_landing_sample_addresses_are_reserved_for_documentation(self):
+        ips = set(re.findall(r"\b\d+\.\d+\.\d+\.\d+\b", self.client.get("/", headers=BROWSER).text))
+        self.assertTrue(ips)
+        for ip in ips:
+            self.assertRegex(ip, r"^(192\.0\.2|198\.51\.100|203\.0\.113)\.")
+
+    def test_landing_is_complete_without_motion(self):
+        """Hidden starting states apply only under .motion, which script adds when motion is allowed."""
+        html = self.client.get("/", headers=BROWSER).text
+        self.assertIn("if (!reduce) {\n                document.documentElement.classList.add('motion')", html.replace("\r\n", "\n"))
+        for line in html.splitlines():
+            if "stroke-dashoffset: 1; }" in line and "@keyframes" not in line or ".wait " in line and "opacity: 0" in line:
+                self.assertTrue(line.strip().startswith(".motion "), line)
+
     def test_decoy_page_carries_no_branding(self):
         res = self.client.get("/t/ref_unknown", headers=BROWSER)
         self.assertEqual(res.status_code, 401)
