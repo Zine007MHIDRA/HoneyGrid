@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any
 from fastapi import FastAPI, Request, Response, BackgroundTasks
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.concurrency import run_in_threadpool
 from honeygrid.config import settings
 from honeygrid.database import (
@@ -41,6 +42,8 @@ from honeygrid.core.generator import (
 )
 from honeygrid.core.pdf_canary import create_canary_pdf
 
+html_escape = html.escape
+
 # Ensure DB initialized on startup
 init_db()
 
@@ -52,7 +55,11 @@ if not settings.SECRET_KEY_CONFIGURED:
 app = FastAPI(
     title="HoneyGrid Sentinel",
     description="Deception Sentinel & Multi-Tenant Incident Response SOC Service",
-    version="2.0.0"
+    version="2.0.0",
+    # The schema lists every route, decoy callbacks included, so it is only published on request
+    docs_url="/docs" if settings.ENABLE_API_DOCS else None,
+    redoc_url="/redoc" if settings.ENABLE_API_DOCS else None,
+    openapi_url="/openapi.json" if settings.ENABLE_API_DOCS else None
 )
 
 def is_https_request(request: Request) -> bool:
@@ -218,10 +225,52 @@ async def get_theme_stylesheet():
         return Response(status_code=404)
     return Response(content=css, media_type="text/css", headers={"Cache-Control": "public, max-age=300"})
 
+@app.get("/ui/demo.js")
+async def get_demo_script():
+    """Sample data for /demo. It answers the console's API calls in the browser, so none reach this server."""
+    script = get_template("demo.js")
+    if not script:
+        return Response(status_code=404)
+    return Response(content=script, media_type="text/javascript", headers={"Cache-Control": "public, max-age=300"})
+
+def brand_asset(name: str, media_type: str) -> Response:
+    asset = STATIC_DIR / name
+    if not asset.exists():
+        return Response(status_code=404)
+    return FileResponse(str(asset), media_type=media_type, headers={"Cache-Control": "public, max-age=86400"})
+
+@app.get("/ui/logo.svg")
+async def get_logo_svg():
+    return brand_asset("logo.svg", "image/svg+xml")
+
+@app.get("/favicon.ico")
+async def get_favicon():
+    return brand_asset("favicon.ico", "image/x-icon")
+
+@app.api_route("/ui/preview.png", methods=["GET", "HEAD"])
+async def get_social_preview():
+    """The card image shown when a link to the site is shared."""
+    return brand_asset("preview.png", "image/png")
+
+@app.get("/robots.txt")
+async def get_robots():
+    # Decoy paths are deliberately not mentioned: this is the first file a scanner reads
+    return Response(content="User-agent: *\nAllow: /\n", media_type="text/plain")
+
+@app.exception_handler(StarletteHTTPException)
+async def not_found_page(request: Request, exc: StarletteHTTPException):
+    """People get a page that leads somewhere; API clients keep the JSON error."""
+    if exc.status_code == 404 and "text/html" in request.headers.get("accept", "") and not request.url.path.startswith("/api/"):
+        page = render_page("404.html", request)
+        if page:
+            return HTMLResponse(page, status_code=404)
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
+
 def render_page(name: str, request: Request) -> str:
     """Operator/landing templates with every <script> stamped with this request's CSP nonce."""
     html = get_template(name)
     nonce = getattr(request.state, "csp_nonce", "")
+    html = html.replace("{{ public_url }}", html_escape(settings.PUBLIC_URL))
     return html.replace("<script>", f'<script nonce="{nonce}">').replace("<script src=", f'<script nonce="{nonce}" src=')
 
 def get_template(name: str) -> str:
@@ -379,6 +428,25 @@ async def soc_dashboard(request: Request):
     if not html:
         return HTMLResponse("<h1>HoneyGrid Dashboard template not found</h1>", status_code=500)
     return HTMLResponse(html)
+
+DEMO_HEAD = """<title>Live demo · HoneyGrid Sentinel</title>
+    <meta name="description" content="Try the HoneyGrid Sentinel console with sample data. No account needed." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HoneyGrid Sentinel: live demo" />
+    <meta property="og:description" content="Try the console with sample data. No account needed." />
+    <meta property="og:image" content="{{ public_url }}/ui/preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="/ui/demo.js"></script>"""
+
+@app.get("/demo", response_class=HTMLResponse)
+async def demo_console(request: Request):
+    """The real console page on sample data, open to everyone. /ui/demo.js replaces the page's API calls
+    before any of them run, so a visitor never reads or changes anything stored here."""
+    page = render_page("dashboard.html", request)
+    marker = "<title>Console · HoneyGrid Sentinel</title>"
+    if marker not in page:
+        return HTMLResponse("<h1>The demo is unavailable</h1>", status_code=500)
+    return HTMLResponse(page.replace(marker, DEMO_HEAD.replace("{{ public_url }}", html_escape(settings.PUBLIC_URL)), 1))
 
 @app.get("/reset-password", response_class=HTMLResponse)
 async def reset_password_page(request: Request):
@@ -1037,8 +1105,6 @@ def edge_headers_trusted(request: Request) -> bool:
         return True
     peer = request.client.host if request.client else ""
     return bool(peer) and ip_in_networks(peer, settings.get_cloudflare_proxies())
-html_escape = html.escape
-
 @app.api_route("/t/{token_id}", methods=["GET", "POST", "HEAD"])
 async def trigger_canary(
     token_id: str,

@@ -4,8 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HoneyGrid Sentinel · Deception that identifies intruders on arrival</title>
-    <meta name="description" content="HoneyGrid Sentinel plants decoy credentials, files and links. Anything that touches one is hostile by definition, and arrives already identified." />
-    <link rel="icon" href="/api/logo" />
+    <meta name="description" content="HoneyGrid Sentinel plants decoy credentials, files and links that nobody should touch, then shows who touched them: address, origin, device, tooling and risk." />
+    <link rel="canonical" href="{{ public_url }}/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="{{ public_url }}/" />
+    <meta property="og:title" content="HoneyGrid Sentinel" />
+    <meta property="og:description" content="Plant fake secrets. Find out who touches them. Try the live demo, no account needed." />
+    <meta property="og:image" content="{{ public_url }}/ui/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The HoneyGrid Sentinel console showing sample incidents scored by threat" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/ui/logo.svg" type="image/svg+xml" />
     <script>try { var t = localStorage.getItem('hg-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,15 +31,38 @@
         .theme-btn { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 
         /* Hero */
-        .hero { padding: var(--space-9) 0 var(--space-8); border-bottom: var(--rule-w) solid var(--rule); }
+        .hero { padding: var(--space-8) 0 var(--space-8); border-bottom: var(--rule-w) solid var(--rule); }
         .hero h1 {
-            font-size: clamp(44px, 7vw, 96px);
+            font-size: clamp(44px, 5.7vw, 74px);
             font-weight: 800; font-stretch: 92%;
             letter-spacing: -0.035em; line-height: 0.95;
         }
         .hero .lede { margin-top: var(--space-6); max-width: 60ch; font-size: var(--text-lg); line-height: 1.45; color: var(--ink-2); }
         .hero .actions { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-3); }
         .hero .actions .btn { height: 44px; padding: 0 var(--space-5); font-size: var(--text-base); }
+
+        .hero-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-7); align-items: center; }
+
+        /* Hero board: one attack, in step with the route below. Everything is laid out from the start, so nothing shifts. */
+        .live { margin: 0; border: var(--rule-w) solid var(--ink); background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+        .live .demo-bar { padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); min-height: 48px; gap: var(--space-3); }
+        .live .demo-bar em { flex: 1; }
+        .live .demo-bar .btn { color: var(--band-ink); border-color: var(--band-rule); }
+        .live .demo-bar .btn:hover { background: #1B1C1F; }
+        .live .dep { grid-template-columns: 40px minmax(0, 1fr) auto; min-height: 64px; }
+        .live .hit { min-height: 84px; background: var(--surface-2); }
+        .live .hit .bullet { --b: 40px; }
+        .live .hit .ip { font-size: var(--text-md); }
+        .live .dep .state { font-size: var(--text-xs); font-weight: 600; color: var(--muted); text-align: right; }
+        .live .dep .bullet { justify-self: center; }
+        .live dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+        .live dl > div { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--rule); min-width: 0; }
+        .live dl > div:nth-child(even) { border-left: 1px solid var(--rule); }
+        .live dt { font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
+        .live dd { margin: 2px 0 0; font-weight: 600; font-size: var(--text-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity var(--dur-med) var(--ease-out); }
+        .live[data-stage="1"] dd, .live[data-stage="2"] dd { opacity: 0; }
+        .live .hit.arrive { animation: arrive 2s var(--ease-out); }
+        @keyframes arrive { from { background: color-mix(in srgb, var(--line-yellow) 30%, var(--surface)); } to { background: var(--surface-2); } }
 
         /* Route line: the signature */
         .route { position: relative; margin-top: var(--space-8); padding-top: 22px; }
@@ -72,12 +105,17 @@
 
         /* Proof: synthetic console */
         .demo { display: grid; grid-template-columns: 7fr 5fr; border: var(--rule-w) solid var(--ink); background: var(--surface); box-shadow: var(--shadow); }
+        button.dep { width: 100%; border: 0; border-bottom: 1px solid var(--rule); background: transparent; text-align: left; cursor: pointer; }
+        button.dep:hover { background: var(--surface-2); }
+        button.dep[aria-pressed="true"] { background: var(--surface-2); box-shadow: inset 4px 0 0 var(--ink); }
+        button.dep:focus-visible { outline-offset: -2px; }
         .demo-board { border-right: var(--rule-w) solid var(--rule); min-width: 0; }
         .demo-bar { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-4); background: var(--band); color: var(--band-ink); font-weight: 700; font-size: var(--text-sm); }
         .demo-bar em { font-style: normal; font-weight: 500; color: var(--band-muted); font-size: var(--text-xs); }
         .dep { display: grid; grid-template-columns: 30px minmax(0, 1.1fr) minmax(0, 1.3fr) 56px; gap: var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--rule); }
         .dep:last-child { border-bottom: 0; }
         .dep.active { background: var(--surface-2); }
+        .dep .ip, .dep .sub { display: block; }
         .dep .ip { font-family: var(--font-mono); font-weight: 600; font-size: var(--text-sm); }
         .dep .sub { color: var(--muted); font-size: var(--text-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .dep .to { font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -87,10 +125,12 @@
         .dd-head { display: flex; align-items: center; gap: var(--space-4); }
         .dd-head .ip { font-family: var(--font-mono); font-weight: 600; font-size: var(--text-lg); }
         .dd-head .sub { color: var(--muted); font-size: var(--text-sm); }
+        .demo-drawer { --line: var(--line-red); }
         .dd-line { position: relative; list-style: none; margin: var(--space-5) 0 0; padding: 0 0 0 44px; }
-        .dd-line::before { content: ""; position: absolute; left: 13px; top: 12px; bottom: 12px; width: 6px; background: var(--line-red); }
+        .dd-line::before { content: ""; position: absolute; left: 13px; top: 12px; bottom: 12px; width: 6px; background: var(--line); }
+        .dd-line.single::before { display: none; }
         .dd-line li { position: relative; padding: var(--space-2) 0 var(--space-3); }
-        .dd-line li::before { content: ""; position: absolute; left: -38px; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 5px solid var(--line-red); }
+        .dd-line li::before { content: ""; position: absolute; left: -38px; top: 10px; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 5px solid var(--line); }
         .dd-line li.xfer::before { border-color: var(--ink); }
         .dd-line .n { position: absolute; left: -64px; top: 10px; width: 18px; text-align: right; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--faint); }
         .dd-line b { font-weight: 700; }
@@ -124,8 +164,11 @@
         footer.foot .wrap { display: flex; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-5); padding-bottom: var(--space-5); flex-wrap: wrap; }
         footer.foot a { color: var(--band-ink); }
 
+        @media (max-width: 420px) { .band .gh-link { display: none; } }
         @media (max-width: 960px) {
             .band nav { display: none; }
+            .hero-top { grid-template-columns: 1fr; gap: var(--space-6); }
+            .hero h1 { font-size: clamp(44px, 9vw, 80px); }
             .leg-inner { grid-template-columns: 120px minmax(0, 1fr); }
             .demo { grid-template-columns: 1fr; }
             .demo-board { border-right: 0; border-bottom: var(--rule-w) solid var(--rule); }
@@ -135,9 +178,10 @@
         @media (max-width: 720px) {
             .wrap { --gutter: var(--space-4); }
             .band-inner { padding-left: var(--space-4); padding-right: var(--space-4); }
-            .band .gh-link { display: none; }
-            .wordmark span, .theme-btn { display: none; }
-            .br-lg { display: none; }
+            .wordmark span { display: none; }
+            .band-inner { gap: var(--space-2); }
+            .band .btn { padding: 0 var(--space-3); min-height: 44px; }
+            .band .theme-btn { padding: 0; }
             .hero { padding: var(--space-7) 0 var(--space-7); }
             .hero .lede { font-size: var(--text-md); }
             .route { padding-top: 0; padding-left: 0; }
@@ -161,6 +205,7 @@
             .station span { grid-column: 2; }
             .dep { grid-template-columns: 30px minmax(0, 1fr) 48px; }
             .dep .to { display: none; }
+            .live .dep { grid-template-columns: 40px minmax(0, 1fr) auto; }
             .spec { grid-template-columns: 1fr; }
             .spec > div + div { padding-left: 0; border-left: 0; }
         }
@@ -170,7 +215,7 @@
     <header class="band">
         <div class="band-inner wrap">
             <a class="wordmark" href="/" aria-label="HoneyGrid Sentinel home">
-                <img src="/api/logo" alt="HoneyGrid Sentinel logo" width="32" height="32" fetchpriority="high" />
+                <img src="/ui/logo.svg" alt="" width="32" height="32" fetchpriority="high" />
                 <b>HoneyGrid</b><span>Sentinel</span>
             </a>
             <nav aria-label="Sections">
@@ -184,18 +229,35 @@
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>
             </button>
             <a class="btn gh-link" href="https://github.com/Zine007MHIDRA/HoneyGrid" rel="noopener">Source</a>
-            <a class="btn primary" href="/login">Open console</a>
+            <a class="btn" href="/login">Sign in</a>
         </div>
     </header>
 
     <main>
         <section class="hero" id="how">
             <div class="wrap">
-                <h1>Every intruder takes<br class="br-lg" /> the same line.</h1>
-                <p class="lede">HoneyGrid Sentinel plants decoys: fake cloud keys, secret files, password vaults and links that nothing legitimate should ever touch. When something does, it arrives already identified by address, origin, device, tooling and risk, and you contain it in one decision.</p>
+                <div class="hero-top">
+                <div>
+                <h1>Every intruder takes the same line.</h1>
+                <p class="lede">HoneyGrid Sentinel plants fake keys, files, repositories and links that nobody has a reason to touch. When someone does, you see where they came from, what they used and how risky they are, and can block them from the same screen.</p>
                 <div class="actions">
-                    <a class="btn primary" href="/login">Open the console</a>
+                    <a class="btn primary" href="/demo">Try the live demo</a>
                     <a class="btn" href="https://github.com/Zine007MHIDRA/HoneyGrid" rel="noopener">Read the source on GitHub</a>
+                </div>
+                </div>
+
+                <figure class="live" id="live" data-stage="4" aria-label="A sample incident: an address using Tor touches a decoy, is identified, scored 95 and isolated">
+                    <div class="demo-bar">Incidents <em>sample data</em><button class="btn sm" type="button" id="replay">Replay</button></div>
+                    <div class="dep hit" id="hit"><span class="bullet red" id="hit-score">95</span><div><div class="ip" id="hit-ip">203.0.113.42</div><div class="sub" id="hit-sub">requested the URL in aws-prod-keys</div></div><div class="state" id="hit-state">Isolated</div></div>
+                    <dl>
+                        <div><dt>Network</dt><dd>Tor exit node</dd></div>
+                        <div><dt>Origin</dt><dd>Frankfurt, Germany</dd></div>
+                        <div><dt>Client</dt><dd>cURL CLI</dd></div>
+                        <div><dt>Decoys touched</dt><dd>2 of 6</dd></div>
+                    </dl>
+                    <div class="dep"><span class="bullet orange">65</span><div><div class="ip">198.51.100.7</div><div class="sub">followed the link in payroll-q4.pdf</div></div><div class="state">VPN</div></div>
+                    <div class="dep"><span class="bullet green">15</span><div><div class="ip">203.0.113.9</div><div class="sub">opened wiki-admin-link</div></div><div class="state">Home ISP</div></div>
+                </figure>
                 </div>
 
                 <div class="route" aria-label="How an incident travels">
@@ -203,7 +265,7 @@
                     <div class="rider" id="rider" aria-hidden="true"><span class="bullet red">95</span></div>
                     <ol class="route-stops">
                         <li class="stop"><div class="stop-dot"></div><h2>Plant</h2><p>Generate a decoy and leave it where an intruder would look.</p></li>
-                        <li class="stop"><div class="stop-dot"></div><h2>Trip</h2><p>Someone opens the file, tries the key, or follows the link.</p></li>
+                        <li class="stop"><div class="stop-dot"></div><h2>Trip</h2><p>Someone follows the link, fetches the repo, or opens the vault.</p></li>
                         <li class="stop"><div class="stop-dot"></div><h2>Identify</h2><p>Network, place, device and tooling are captured and scored 0 to 100.</p></li>
                         <li class="stop"><div class="stop-dot"></div><h2>Contain</h2><p>Alert the team, isolate the address, or safelist your own tests.</p></li>
                     </ol>
@@ -221,8 +283,8 @@
                 <ol class="stations">
                     <li class="station"><i></i><b>Canary URL</b><span>Links in wikis, tickets and internal docs that record whoever follows them.</span></li>
                     <li class="station"><i></i><b>PDF beacon</b><span>A document that reports back when its link is followed, and on opening in readers that allow it.</span></li>
-                    <li class="station"><i></i><b>AWS IAM keys</b><span>A convincing <code>~/.aws/credentials</code> file for infostealers and insiders.</span></li>
-                    <li class="station"><i></i><b>.env secrets</b><span>Database and API credentials dropped into projects and backups.</span></li>
+                    <li class="station"><i></i><b>AWS IAM keys</b><span>A convincing <code>~/.aws/credentials</code> file. It trips when the URL in its comment is visited, not when the key is used.</span></li>
+                    <li class="station"><i></i><b>.env secrets</b><span>Database and API credentials for projects and backups. It trips when the sync URL inside is requested.</span></li>
                     <li class="station"><i></i><b>Git repository</b><span>A decoy repo whose remote trips on <code>git fetch</code> or <code>git pull</code>.</span></li>
                     <li class="station"><i></i><b>KeePass vault</b><span>A <code>passwords.kdbx</code> that alerts when opened, copied or moved, on machines running the watcher.</span></li>
                 </ol>
@@ -235,7 +297,7 @@
                 <span class="leg-dot" aria-hidden="true"></span><span class="leg-name" aria-hidden="true">Trip</span>
                 <div class="leg-body">
                     <h2 id="leg-trip" class="statement">Nothing legitimate touches a decoy.</h2>
-                    <p class="prose">Detection that watches real traffic has to guess what is malicious. A decoy has no legitimate users, so <b>there is no baseline to tune</b> and no threshold to calibrate: the moment one is opened, tried or followed, the trip itself is the signal. It arrives <b>identified</b>, and <b>containment sits beside the evidence</b> that justifies it.</p>
+                    <p class="prose">Detection that watches real traffic has to guess what is malicious. A decoy has no legitimate users, so <b>there is no baseline to tune</b> and no threshold to calibrate: the moment one is opened, fetched or followed, the trip itself is the signal. It arrives <b>identified</b>, and <b>containment sits beside the evidence</b> that justifies it.</p>
                 </div>
             </div>
         </section>
@@ -245,27 +307,27 @@
                 <span class="leg-dot" aria-hidden="true"></span><span class="leg-name" aria-hidden="true">Identify</span>
                 <div class="leg-body">
                     <h2 id="leg-identify">Follow one attacker's line.</h2>
-                    <p class="deck">The console lists every trip like a departures board. Open one and its whole history reads as a single line: each hit a numbered stop, each decoy it touched a transfer.</p>
+                    <p class="deck">The console lists every trip like a departures board. Pick one and its whole history reads as a single line: each hit a numbered stop, each change of decoy a transfer.</p>
                 <div class="demo" aria-label="Console excerpt with synthetic data">
                     <div class="demo-board">
-                        <div class="demo-bar">Incidents <em>live · updates every 10s</em></div>
-                        <div class="dep active"><span class="bullet red">95</span><div><div class="ip">203.0.113.42</div><div class="sub">Tor exit · Frankfurt, DE</div></div><div class="to">cURL CLI<span class="arrow">→</span>aws-prod-keys</div><time>02:14</time></div>
-                        <div class="dep"><span class="bullet orange">65</span><div><div class="ip">198.51.100.7</div><div class="sub">Commercial VPN · Amsterdam, NL</div></div><div class="to">Chrome<span class="arrow">→</span>payroll-q4.pdf</div><time>01:52</time></div>
-                        <div class="dep"><span class="bullet yellow">50</span><div><div class="ip">192.0.2.180</div><div class="sub">Datacenter · Ashburn, US</div></div><div class="to">Go-http-client<span class="arrow">→</span>.env decoy</div><time>01:31</time></div>
-                        <div class="dep"><span class="bullet green">15</span><div><div class="ip">203.0.113.9</div><div class="sub">Residential ISP · Lyon, FR</div></div><div class="to">Firefox<span class="arrow">→</span>wiki canary</div><time>00:48</time></div>
-                        <div class="dep"><span class="bullet grey">0</span><div><div class="ip">198.51.100.200</div><div class="sub">Safe list · operator test</div></div><div class="to">Chrome<span class="arrow">→</span>wiki canary</div><time>00:12</time></div>
+                        <div class="demo-bar">Incidents <em>sample data · pick a row</em></div>
+                        <button type="button" class="dep" aria-pressed="true" data-row="0"><span class="bullet red">95</span><span><span class="ip">203.0.113.42</span><span class="sub">Tor exit · Frankfurt, DE</span></span><span class="to">cURL CLI<span class="arrow">→</span>aws-prod-keys</span><time>02:14</time></button>
+                        <button type="button" class="dep" aria-pressed="false" data-row="1"><span class="bullet orange">65</span><span><span class="ip">198.51.100.7</span><span class="sub">VPN · Amsterdam, NL</span></span><span class="to">Chrome<span class="arrow">→</span>payroll-q4.pdf</span><time>01:52</time></button>
+                        <button type="button" class="dep" aria-pressed="false" data-row="2"><span class="bullet orange">50</span><span><span class="ip">192.0.2.180</span><span class="sub">Datacenter · Ashburn, US</span></span><span class="to">Go client<span class="arrow">→</span>billing.env</span><time>01:31</time></button>
+                        <button type="button" class="dep" aria-pressed="false" data-row="3"><span class="bullet green">15</span><span><span class="ip">203.0.113.9</span><span class="sub">Home ISP · Lyon, FR</span></span><span class="to">Firefox<span class="arrow">→</span>wiki-admin-link</span><time>00:48</time></button>
+                        <button type="button" class="dep" aria-pressed="false" data-row="4"><span class="bullet grey">0</span><span><span class="ip">198.51.100.200</span><span class="sub">Safe list · own test</span></span><span class="to">Chrome<span class="arrow">→</span>wiki-admin-link</span><time>00:12</time></button>
                     </div>
-                    <div class="demo-drawer">
+                    <div class="demo-drawer" id="excerpt" aria-live="polite">
                         <div class="dd-head"><span class="bullet lg red">95</span><div><div class="ip">203.0.113.42</div><div class="sub">Tor exit node · T1552 Unsecured Credentials</div></div></div>
                         <ol class="dd-line">
                             <li><span class="n">1</span><b>aws-prod-keys</b><span>01:58 · GET · cURL CLI</span></li>
-                            <li class="xfer"><span class="n">2</span><b>Transfer: .env decoy</b><span>02:03 · GET · python-requests</span></li>
-                            <li><span class="n">3</span><b>aws-prod-keys</b><span>02:14 · POST · cURL CLI</span></li>
+                            <li class="xfer"><span class="n">2</span><b>Transfer: billing.env</b><span>02:03 · GET · Python Requests</span></li>
+                            <li class="xfer"><span class="n">3</span><b>Transfer: aws-prod-keys</b><span>02:14 · GET · cURL CLI</span></li>
                         </ol>
                     </div>
                 </div>
                 <p class="synthetic">Synthetic demonstration data. Addresses are from reserved documentation ranges.</p>
-                    <div style="margin-top:var(--space-3);display:flex;gap:var(--space-3);flex-wrap:wrap"><a class="btn primary" href="/login">Explore interactive console</a><a class="btn" href="https://github.com/Zine007MHIDRA/HoneyGrid" rel="noopener">GitHub: Zine007MHIDRA/HoneyGrid</a></div>
+                    <div style="margin-top:var(--space-3);display:flex;gap:var(--space-3);flex-wrap:wrap"><a class="btn primary" href="/demo">Open the full console demo</a></div>
                     <h3 class="sub-head">What every hit carries</h3>
                     <p class="deck" style="margin-bottom:var(--space-5)">Location comes from the hosting edge first, with fallbacks through several geolocation services down to a country centroid. When a browser opens the trap, a silent probe adds hardware detail.</p>
                 <div class="spec">
@@ -297,9 +359,10 @@
         <section class="closer">
             <div class="wrap">
                 <h2>Plant the first trap tonight.</h2>
-                <p>Sign in, generate a decoy, and leave it where an intruder would look. The next thing to touch it will tell you who it is.</p>
+                <p>Look around the demo first, then create an account, generate a decoy and leave it where an intruder would look.</p>
                 <div class="actions">
-                    <a class="btn primary" href="/login">Open the console</a>
+                    <a class="btn primary" href="/demo">Try the live demo</a>
+                    <a class="btn" href="/login">Create an account</a>
                     <a class="btn" href="https://github.com/Zine007MHIDRA/HoneyGrid" rel="noopener">Source on GitHub</a>
                 </div>
             </div>
@@ -324,7 +387,29 @@
                 try { localStorage.setItem('hg-theme', next); } catch (e) {}
             });
 
+            // Hero board: the same attack, told in the same four steps as the route.
+            var live = document.getElementById('live');
+            var el = function (id) { return document.getElementById(id); };
+            var STAGES = {
+                1: ['ghost', '', 'aws-prod-keys', 'decoy planted, untouched', 'Armed'],
+                2: ['ghost', '?', '203.0.113.42', 'requested the URL in aws-prod-keys', 'Just now'],
+                3: ['red', '95', '203.0.113.42', 'requested the URL in aws-prod-keys', 'Identified'],
+                4: ['red', '95', '203.0.113.42', 'requested the URL in aws-prod-keys', 'Isolated']
+            };
+            function stage(n) {
+                var s = STAGES[n];
+                live.dataset.stage = n;
+                el('hit-score').className = 'bullet ' + s[0];
+                el('hit-score').textContent = s[1];
+                el('hit-ip').textContent = s[2];
+                el('hit-sub').textContent = s[3];
+                el('hit-state').textContent = s[4];
+                el('hit').classList.toggle('arrive', n === 2 || n === 3);
+            }
+
             // Signature: one red bullet rides the route from Plant to Contain, once, then holds.
+            var RIDE_MS = 6000, RIDE_DELAY = 600;
+            var riding = null, stageTimers = [];
             var rider = document.getElementById('rider');
             var stops = Array.prototype.slice.call(document.querySelectorAll('.stop-dot'));
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -341,7 +426,13 @@
             function place(p) { rider.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; }
             function ride() {
                 var p = positions();
-                if (reduce || !rider.animate) { place(p[p.length - 1]); return; }
+                stageTimers.forEach(clearTimeout);
+                if (riding) riding.cancel();
+                if (reduce || !rider.animate) { place(p[p.length - 1]); stage(4); return; }
+                stage(1);
+                stageTimers = [2, 3, 4].map(function (n) {
+                    return setTimeout(function () { stage(n); }, RIDE_DELAY + RIDE_MS * 0.88 * (n - 1) / 3 - 80);
+                });
                 // Arrive at each station, dwell, then travel on; the last station holds.
                 var frames = [];
                 var last = p.length - 1;
@@ -352,14 +443,44 @@
                     frames.push({ transform: t, offset: i === last ? 1 : arrive + 0.1, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' });
                 });
                 place(p[0]);
-                var anim = rider.animate(frames, { duration: 3600, delay: 500, fill: 'forwards' });
-                anim.onfinish = function () { place(p[p.length - 1]); anim.cancel(); };
+                riding = rider.animate(frames, { duration: RIDE_MS, delay: RIDE_DELAY, fill: 'forwards' });
+                // Timers end the ride too: a background tab pauses the animation but not the board
+                stageTimers.push(setTimeout(function () {
+                    var end = positions();
+                    place(end[end.length - 1]);
+                    riding.cancel();
+                    riding = null;
+                }, RIDE_DELAY + RIDE_MS));
             }
+            if (reduce) el('replay').style.display = 'none';
+            el('replay').addEventListener('click', ride);
             if (document.fonts && document.fonts.ready) document.fonts.ready.then(ride); else ride();
+            // Excerpt: pick an incident, read that attacker's line. Fixed sample data, nothing from the server.
+            var LINES = [
+                ['red', 95, '203.0.113.42', 'Tor exit node · T1552 Unsecured Credentials', [['aws-prod-keys', '01:58 · GET · cURL CLI'], ['billing.env', '02:03 · GET · Python Requests'], ['aws-prod-keys', '02:14 · GET · cURL CLI']]],
+                ['orange', 65, '198.51.100.7', 'Commercial VPN · T1552 Unsecured Credentials', [['wiki-admin-link', '01:40 · GET · Chrome'], ['payroll-q4.pdf', '01:52 · GET · Chrome']]],
+                ['orange', 50, '192.0.2.180', 'Cloud datacenter · T1552 Unsecured Credentials', [['billing.env', '01:29 · GET · Go client'], ['billing.env', '01:31 · GET · Go client']]],
+                ['green', 15, '203.0.113.9', 'Residential ISP · T1552 Unsecured Credentials', [['wiki-admin-link', '00:48 · GET · Firefox']]],
+                ['grey', 0, '198.51.100.200', 'Safe list · scores zero, cannot be isolated', [['wiki-admin-link', '00:12 · GET · Chrome']]]
+            ];
+            var rows = Array.prototype.slice.call(document.querySelectorAll('button.dep[data-row]'));
+            rows.forEach(function (row) {
+                row.addEventListener('click', function () {
+                    var d = LINES[Number(row.dataset.row)];
+                    rows.forEach(function (o) { o.setAttribute('aria-pressed', String(o === row)); });
+                    el('excerpt').style.setProperty('--line', 'var(--line-' + d[0] + ')');
+                    el('excerpt').innerHTML = '<div class="dd-head"><span class="bullet lg ' + d[0] + '">' + d[1] + '</span><div><div class="ip">' + d[2] + '</div><div class="sub">' + d[3] + '</div></div></div>' +
+                        '<ol class="dd-line' + (d[4].length < 2 ? ' single' : '') + '">' + d[4].map(function (s, i) {
+                            var moved = i > 0 && d[4][i - 1][0] !== s[0];
+                            return '<li' + (moved ? ' class="xfer"' : '') + '><span class="n">' + (i + 1) + '</span><b>' + (moved ? 'Transfer: ' : '') + s[0] + '</b><span>' + s[1] + '</span></li>';
+                        }).join('') + '</ol>';
+                });
+            });
+
             var resizeTimer;
             window.addEventListener('resize', function () {
                 clearTimeout(resizeTimer);
-                resizeTimer = setTimeout(function () { var p = positions(); place(p[p.length - 1]); }, 120);
+                resizeTimer = setTimeout(function () { if (riding) return; var p = positions(); place(p[p.length - 1]); }, 120);
             });
         })();
     </script>

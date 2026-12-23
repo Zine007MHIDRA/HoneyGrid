@@ -8,7 +8,9 @@
 
 HoneyGrid creates decoys such as links, credentials, repositories and documents that nobody has a legitimate reason to use. When one is touched, it records who did it, scores the risk, alerts you on Discord and shows the incident on a dashboard.
 
-**Live site:** [honeygrid.vercel.app](https://honeygrid.vercel.app)
+**[Try the live demo](https://honeygrid.vercel.app/demo)** with sample data, no account needed. Live site: [honeygrid.vercel.app](https://honeygrid.vercel.app)
+
+[![The console with sample incidents](docs/demo.png)](https://honeygrid.vercel.app/demo)
 
 > This is a portfolio project, not a hardened commercial product. See [Limitations](#limitations) before relying on it.
 
@@ -105,7 +107,8 @@ Settings are read from `.env` or from environment variables. All of them are opt
 | `DATABASE_URL` | Postgres connection string. SQLite is used if empty. |
 | `HONEYGRID_DB_PATH` | Location of the SQLite file. |
 | `HONEYGRID_HOST`, `HONEYGRID_PORT` | Listening address for `cli.py`. Default: `0.0.0.0:8000` |
-| `HONEYGRID_PUBLIC_URL` | Address used in password-reset emails. |
+| `HONEYGRID_PUBLIC_URL` | Address used in password-reset emails and link previews. |
+| `HONEYGRID_ENABLE_DOCS` | Set to `true` to publish the API reference at `/docs`. Off by default because it lists the decoy routes. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Sends password-reset emails through [Resend](https://resend.com). |
 | `ENABLE_GEOIP_LOOKUP` | Looks up visitor locations using external services. Default: `true` |
 | `OPERATOR_SAFE_IPS` | Comma-separated addresses that score 0 and can't be isolated. |

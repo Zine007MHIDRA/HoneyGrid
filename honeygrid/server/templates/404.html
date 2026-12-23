@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Page not found · HoneyGrid Sentinel</title>
+    <link rel="icon" href="/ui/logo.svg" type="image/svg+xml" />
+    <script>try { var t = localStorage.getItem('hg-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/ui/theme.css" />
+    <style>
+        body { min-height: 100vh; display: flex; flex-direction: column; }
+        main { flex: 1; display: grid; align-content: center; justify-items: start; gap: var(--space-5); width: 100%; max-width: 1180px; margin: 0 auto; padding: var(--space-8) var(--space-5); }
+        h1 { font-size: clamp(44px, 7vw, 88px); font-weight: 800; letter-spacing: -0.035em; line-height: 0.96; max-width: 12ch; }
+        p { font-size: var(--text-lg); color: var(--ink-2); max-width: 48ch; }
+        .track { position: relative; width: min(520px, 100%); height: 40px; }
+        .track::before { content: ""; position: absolute; left: 0; right: 40px; top: 17px; height: 6px; background: var(--ink); }
+        .track .bullet { --b: 40px; position: absolute; right: 0; top: 0; }
+        .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+        .actions .btn { height: 44px; padding: 0 var(--space-5); font-size: var(--text-base); }
+        @media (max-width: 600px) { main { padding: var(--space-7) var(--space-4); } p { font-size: var(--text-md); } .band-inner { padding-left: var(--space-4); padding-right: var(--space-4); } }
+    </style>
+</head>
+<body>
+    <header class="band">
+        <div class="band-inner">
+            <a class="wordmark" href="/" aria-label="HoneyGrid Sentinel home">
+                <img src="/ui/logo.svg" alt="" width="32" height="32" />
+                <b>HoneyGrid</b><span>Sentinel</span>
+            </a>
+        </div>
+    </header>
+    <main>
+        <div class="track" aria-hidden="true"><span class="bullet grey">404</span></div>
+        <h1>This line ends here.</h1>
+        <p>There is no page at this address. It may have moved, or the link may be mistyped.</p>
+        <div class="actions"><a class="btn primary" href="/">Go to the home page</a><a class="btn" href="/demo">Open the demo</a></div>
+    </main>
+</body>
+</html>
