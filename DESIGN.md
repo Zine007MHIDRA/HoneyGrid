@@ -234,7 +234,7 @@ A neutral enamel-and-paper palette with five saturated transit-line colors reser
 - **Daylight** (`day-*`): the same roles on warm paper (`day-ground`) with white surfaces and near-black ink. In daylight the focus ring turns to ink.
 
 ### Named Rules
-**The Threat-Only Hue Rule.** Line colors mean threat. The documented exceptions are the yellow focus ring and selection at night, the yellow new-arrival flash, and red for destructive or error state. Nothing else gets a hue: no brand accent, no colored categories, no decorative tints.
+**The Threat-Only Hue Rule.** Line colors mean threat. The documented exceptions are the yellow focus ring and selection at night, the yellow new-arrival flash, red for destructive or error state, and the red centre of the logo (the intruder at the stop). Nothing else gets a hue: no brand accent, no colored categories, no decorative tints.
 
 **The Contrast-Adjusted Line Rule.** Red is `#DA291C` and green is `#00843D`, not the NYC-exact `#EE352E` / `#00933C`, because white numerals must meet 4.5:1. Orange, yellow and grey always carry dark numerals.
 
@@ -251,7 +251,7 @@ A neutral enamel-and-paper palette with five saturated transit-line colors reser
 **Character:** Archivo is a wide-axis neo-grotesk. It is set heavy and tight at signage scale and plain at body size, so it reads like station signs. JetBrains Mono appears only where a value is a machine's identifier.
 
 ### Hierarchy
-- **Display** (800, clamp 44–96px, 0.95, -0.035em, width 92%): the landing hero headline only. Related monumental statements (the landing statement and closer at clamp 40–84px, the login headline at clamp 40–72px) share its weight and tracking.
+- **Display** (800, clamp 44–96px, 0.95, -0.035em, width 92%): the landing hero headline only, where it is clamped to 44–74px beside the hero board. Related monumental statements (the landing statement and closer at clamp 40–84px, the login headline at clamp 40–72px) share its weight and tracking.
 - **Headline** (800, clamp 32–56px, 1.0, -0.03em): landing section heads, capped at about 18ch. Console view titles use 40px.
 - **Numeral** (800, 40px, tabular): metric values on the ruled strip.
 - **Title** (800, 20px) / **Title small** (800, 16px): panel bars, dialog heads, station names, spec heads.
@@ -333,6 +333,18 @@ Rows are at least 60px tall: a bullet, a mono address with an origin line, origi
 
 ### Attacker line and drawer trunk (signature)
 The incident drawer slides in from the right, 560px wide, with a 2px ink left border. Its enamel head carries a 6px bottom stripe in the incident's threat color: the trunk. Inside, the attacker's hits run as a 6px vertical line in that color. Each hit is a ringed stop with its sequence number in the margin. A stop where the attacker changes decoy is a larger ink transfer ring with an uppercase "transfer" tag. The current hit's stop is filled solid. A three-up summary above the line sits on a 2px ink top rule.
+
+### Logo
+A line passing through a hexagonal stop with a red centre: a honeycomb cell drawn as a station. Flat, on enamel black, legible at 16px.
+
+### Hero board
+A framed incident board beside the landing headline. It tells one sample attack in step with the rider: planted at Plant, address at Trip, details and score at Identify, "Isolated" at Contain. All rows are laid out from the start so nothing shifts. It plays once, has a Replay button, and shows the finished state with `prefers-reduced-motion`.
+
+### Demo strip
+On `/demo` only: a 36px enamel-white strip fixed above the band, labelling the data as a sample. It never scrolls away, so no screenshot of the demo can pass for real incidents.
+
+### Report
+A ruled document, not a console dump: figures, source addresses with bullets, techniques, origins and actions. It always prints on white.
 
 ### Dialogs, palette, toasts
 Dialogs have a 2px ink border, the overlay shadow, a scrim backdrop and an enamel head. Modals rise 12px over 280ms. The command palette is 640px wide with a 56px input, and the selected option inverts to an ink fill. Toasts are enamel-black strips at the bottom right with a small leading bullet.

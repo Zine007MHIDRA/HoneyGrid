@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Console · HoneyGrid Sentinel</title>
-    <link rel="icon" href="/api/logo" />
+    <link rel="icon" href="/ui/logo.svg" type="image/svg+xml" />
     <script>try { var t = localStorage.getItem('hg-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,6 +33,15 @@
         .user-menu .who span { font-size: var(--text-xs); color: var(--muted); }
         .user-menu button { width: 100%; display: flex; align-items: center; gap: var(--space-2); height: 36px; padding: 0 var(--space-3); border: 0; background: transparent; cursor: pointer; font-size: var(--text-sm); text-align: left; }
         .user-menu button:hover { background: var(--surface-2); }
+
+        /* ---------- Demo strip (/demo only) ---------- */
+        .demo-strip { position: sticky; top: 0; z-index: 1001; display: flex; align-items: center; gap: var(--space-3); height: 36px; padding: 0 var(--space-5); background: var(--band-ink); color: var(--band); font-size: var(--text-sm); white-space: nowrap; }
+        .demo-strip b { font-weight: 800; }
+        .demo-strip span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .demo-strip a { font-weight: 700; padding: 8px 0; }
+        .demo-strip :focus-visible, .demo-strip a:focus-visible { outline-color: var(--band); outline-offset: -2px; }
+        .is-demo .band { top: 36px; }
+        .is-demo .rail { top: 100px; height: calc(100vh - 100px); }
 
         /* ---------- Shell ---------- */
         .shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: calc(100vh - 64px); }
@@ -144,7 +153,20 @@
         table.list .num { text-align: right; font-variant-numeric: tabular-nums; }
         .type-tag { display: inline-block; font-family: var(--font-mono); font-size: 11px; font-weight: 600; padding: 2px 6px; border: 1px solid var(--rule-strong); border-radius: var(--radius); text-transform: uppercase; }
         .t-actions { display: flex; gap: var(--space-2); justify-content: flex-end; }
-        .report { font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1.6; white-space: pre-wrap; padding: var(--space-5); margin: 0; color: var(--ink-2); }
+        .report { background: var(--surface); border: var(--rule-w) solid var(--rule); padding: var(--space-6); max-width: 920px; }
+        .report-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+        .report-head b { font-size: var(--text-lg); font-weight: 800; letter-spacing: -0.01em; }
+        .report-head span { color: var(--muted); font-size: var(--text-sm); }
+        .report .metrics { margin: var(--space-4) 0 0; }
+        .report section { margin-top: var(--space-6); }
+        .report h2 { font-size: var(--text-lg); font-weight: 800; padding-bottom: var(--space-2); border-bottom: var(--rule-w) solid var(--ink); }
+        .report table.list td, .report table.list th { padding-left: 0; }
+        .report table.list tr:hover td { background: transparent; }
+        .report td { overflow-wrap: anywhere; }
+        .report td.ip { white-space: nowrap; font-family: var(--font-mono); font-weight: 600; }
+        .report-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--space-6); }
+        .report ul, .report ol { margin: var(--space-3) 0 0; padding-left: 20px; color: var(--ink-2); display: grid; gap: var(--space-2); }
+        .report .none { margin-top: var(--space-3); color: var(--muted); }
 
         /* ---------- Dialog base (drawer, palette, modals) ---------- */
         dialog { color: var(--ink); background: var(--surface); border: var(--rule-w) solid var(--ink); padding: 0; box-shadow: var(--shadow); }
@@ -247,7 +269,7 @@
         .readonly-copy .input { font-family: var(--font-mono); font-size: 12px; }
 
         /* ---------- Toasts ---------- */
-        .toasts { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: 5000; display: grid; gap: var(--space-2); width: min(380px, calc(100vw - 32px)); }
+        .toasts { position: fixed; inset: auto var(--space-5) var(--space-5) auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; z-index: 5000; display: grid; gap: var(--space-2); width: min(380px, calc(100vw - 32px)); }
         .toast { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); background: var(--band); color: var(--band-ink); border-left: 0; box-shadow: var(--shadow); font-size: var(--text-sm); animation: rise var(--dur-med) var(--ease-out); }
         .toast .bullet { --b: 20px; font-size: 10px; margin-top: 1px; }
         .toast button { margin-left: auto; background: none; border: 0; color: var(--band-muted); cursor: pointer; font-size: var(--text-xs); font-weight: 600; }
@@ -263,8 +285,8 @@
             .search-trigger .label-text { display: none; }
         }
         @media (max-width: 860px) {
-            .shell { grid-template-columns: 1fr; }
-            .rail { position: static; height: auto; border-right: 0; border-bottom: var(--rule-w) solid var(--rule); padding: 0; flex-direction: row; overflow-x: auto; }
+            .shell { grid-template-columns: minmax(0, 1fr); }
+            .rail, .is-demo .rail { position: static; height: auto; border-right: 0; border-bottom: var(--rule-w) solid var(--rule); padding: 0; flex-direction: row; overflow-x: auto; }
             .rail nav { display: flex; }
             .rail a { border-left: 0; border-bottom: 4px solid transparent; padding: 0 var(--space-4); white-space: nowrap; }
             .rail a[aria-current="page"] { border-bottom-color: var(--ink); }
@@ -283,6 +305,10 @@
             .dep { grid-template-columns: 36px minmax(0, 1fr) 64px; row-gap: 2px; padding-top: var(--space-2); padding-bottom: var(--space-2); }
             .dep .col-origin, .dep .col-actions { display: none; }
             .dep .mob { display: block; color: var(--ink-2); }
+            .report { padding: var(--space-4); }
+            .report table.list td, .report table.list th { padding-right: var(--space-2); letter-spacing: 0; }
+            .report table.list .num { padding-right: 0; }
+            .report-cols { grid-template-columns: 1fr; }
             .d-actions { grid-template-columns: repeat(2, 1fr); }
             dl.facts { grid-template-columns: 110px minmax(0, 1fr); }
             table.list .hide-sm { display: none; }
@@ -294,9 +320,15 @@
             .wordmark b { display: none; }
         }
         @media print {
-            .band, .rail, .toasts, .no-print { display: none !important; }
+            .band, .rail, .toasts, .no-print, .demo-strip { display: none !important; }
             .shell { display: block; }
-            body { background: #fff; color: #000; }
+            /* Paper is always daylight, whatever theme the console is in */
+            :root, :root[data-theme], :root:not([data-theme="dark"]) { --ground: #fff; --surface: #fff; --surface-2: #fff; --ink: #111214; --ink-2: #2E3033; --muted: #5A5C60; --faint: #5A5C60; --rule: #B9B9B3; --rule-strong: #7C7E82; color-scheme: light; }
+            body { background: #fff; color: #111214; }
+            .bullet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+            .view { padding: 0; }
+            .report { border: 0; padding: 0; }
+            .report section, .report tr { break-inside: avoid; }
         }
     </style>
 </head>
@@ -330,7 +362,7 @@
     <header class="band">
         <div class="band-inner">
             <a class="wordmark" href="/dashboard" aria-label="HoneyGrid Sentinel console">
-                <img src="/api/logo" alt="HoneyGrid Sentinel logo" width="32" height="32" fetchpriority="high" />
+                <img src="/ui/logo.svg" alt="" width="32" height="32" fetchpriority="high" />
                 <b>HoneyGrid</b><span>Sentinel</span>
             </a>
             <span class="scope" id="tenant-scope-text">Your workspace</span>
@@ -445,13 +477,13 @@
             <!-- Report -->
             <section class="view hidden" id="view-report">
                 <div class="view-head">
-                    <div><h1>Incident report</h1><p>A plain-text summary of this monitoring window, ready to print or paste.</p></div>
+                    <div><h1>Incident report</h1><p>A summary of everything recorded so far, ready to print or paste.</p></div>
                     <div style="display:flex;gap:var(--space-2)" class="no-print">
                         <button class="btn" type="button" id="copy-report"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
                         <button class="btn primary" type="button" id="print-report"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
                     </div>
                 </div>
-                <section class="panel"><pre class="report" id="report-content">Generating report…</pre></section>
+                <article class="report" id="report-content"><p class="none">Preparing the report…</p></article>
             </section>
         </main>
     </div>
@@ -606,7 +638,7 @@
         </div>
     </dialog>
 
-    <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+    <div class="toasts" id="toasts" popover="manual" aria-live="polite" aria-atomic="false"></div>
 
     <script>
         /* ================= Utilities ================= */
@@ -683,6 +715,11 @@
             el.innerHTML = `<span class="bullet ${cls}" aria-hidden="true">${glyph}</span><span>${escapeHtml(message)}</span><button type="button">Dismiss</button>`;
             el.querySelector('button').addEventListener('click', () => el.remove());
             wrap.appendChild(el);
+            // With a drawer or dialog open, re-enter the top layer or it would cover the message
+            if (wrap.showPopover) {
+                if (wrap.matches(':popover-open') && document.querySelector('dialog[open]')) wrap.hidePopover();
+                if (!wrap.matches(':popover-open')) wrap.showPopover();
+            }
             setTimeout(() => el.remove(), tone === 'error' ? 9000 : 5000);
         }
 
@@ -738,7 +775,8 @@
         let tileLayer;
         let drawerMap;
         let markersByIp = {};
-        let lastAutoFocusedId = null;
+        let mapTouched = false;
+        let mapSignature = null;
 
         const COUNTRY_COORDS = {
             'morocco': [31.7917, -7.0926], 'ma': [31.7917, -7.0926],
@@ -791,9 +829,10 @@
         }
 
         function initMap() {
-            map = L.map('attack-map', { attributionControl: false, zoomControl: true, worldCopyJump: true }).setView([24, 8], 2);
+            map = L.map('attack-map', { attributionControl: false, zoomControl: true, worldCopyJump: true, zoomSnap: 0.25 }).setView([24, 8], 1);
             tileLayer = L.tileLayer(tileUrl(), { subdomains: 'abcd', maxZoom: 19 }).addTo(map);
             markersLayer = L.layerGroup().addTo(map);
+            ['pointerdown', 'wheel', 'keydown'].forEach((type) => map.getContainer().addEventListener(type, () => { mapTouched = true; }, { passive: true }));
             map.on('mousemove', (e) => {
                 $('map-coords-hud').innerText = `${e.latlng.lat.toFixed(2)}°, ${e.latlng.lng.toFixed(2)}°`;
             });
@@ -804,6 +843,7 @@
                 toast(`No coordinates recorded for ${ip}.`, 'error');
                 return;
             }
+            mapTouched = true;
             showView('incidents');
             $('attack-map').scrollIntoView({ behavior: 'smooth', block: 'center' });
             map.flyTo([lat, lon], 6, { duration: 1.1 });
@@ -813,6 +853,10 @@
         }
 
         function updateMapMarkers(incidents) {
+            // Redrawing unchanged pins every sync would close an open popup and restart the pulse
+            const signature = (incidents || []).map((i) => i.id + ':' + i.threat_score).join();
+            if (signature === mapSignature) return;
+            mapSignature = signature;
             markersLayer.clearLayers();
             markersByIp = {};
             if (!incidents || !incidents.length) return;
@@ -833,11 +877,11 @@
                     <button class="btn sm pop-open" type="button" data-open-incident="${Number(inc.id)}">Open incident</button>
                 `);
             });
-            if (latest && lastAutoFocusedId !== latest.id) {
-                lastAutoFocusedId = latest.id;
-                const c = coordsOf(latest);
-                map.flyTo(c, 4, { duration: 1.1 });
-                $('map-coords-hud').innerText = `Latest: ${latest.attacker_ip} · ${place(latest)}`;
+            if (!latest) return;
+            $('map-coords-hud').innerText = `Latest: ${latest.attacker_ip} · ${place(latest)}`;
+            // Keep every origin in view until the operator moves the map themselves
+            if (!mapTouched) {
+                map.fitBounds(incidents.map(coordsOf).filter(Boolean), { padding: [36, 36], maxZoom: 4, animate: false });
             }
         }
 
@@ -1011,32 +1055,55 @@
             }).join('');
         }
 
+        let reportText = '';
         function generateExecutiveReport(stats, incidents) {
-            const iocs = Array.from(new Set(incidents.map((i) => i.attacker_ip))).slice(0, 10);
-            const techniques = Array.from(new Set(incidents.map((i) => i.mitre_technique).filter(Boolean)));
-            const content = `
-HONEYGRID SENTINEL · INCIDENT REPORT
-Generated ${new Date().toISOString().replace('T', ' ').substring(0, 19)} UTC
+            const generated = new Date().toISOString().replace('T', ' ').substring(0, 16) + ' UTC';
+            // One row per address, most dangerous first
+            const byIp = new Map();
+            incidents.forEach((i) => {
+                const s = byIp.get(i.attacker_ip) || { inc: i, hits: 0, decoys: new Set() };
+                s.hits++;
+                s.decoys.add(tokenLabel(i.token_id));
+                byIp.set(i.attacker_ip, s);
+            });
+            const sources = Array.from(byIp.values()).filter((s) => !isSafeIncident(s.inc))
+                .sort((a, b) => b.inc.threat_score - a.inc.threat_score || b.hits - a.hits).slice(0, 10);
+            const techniques = Array.from(new Set(incidents.filter((i) => !isSafeIncident(i)).map((i) => i.mitre_technique).filter(Boolean)));
+            const origins = stats.top_countries || [];
+            const actions = [
+                'Isolate high-threat addresses not already contained.',
+                'Rotate any real credentials stored near tripped decoys.',
+                'Review authentication logs around the time of each trip.'
+            ];
+            const figures = [
+                [stats.total_tokens, 'Active decoys'], [stats.total_incidents, 'Incidents'],
+                [stats.high_threat_incidents, 'High threat'], [stats.unique_attackers, 'Unique attackers']
+            ];
+            const lines = (rows) => rows.length ? rows.map((r) => '  ' + r).join('\n') : '  None recorded';
 
-1. SUMMARY
-${stats.total_tokens} decoys deployed. ${stats.total_incidents} decoy trips recorded from ${stats.unique_attackers} distinct addresses.
-${stats.high_threat_incidents} trips scored 50 or higher, or came through a VPN, proxy or Tor.
+            reportText = [
+                'HONEYGRID SENTINEL · INCIDENT REPORT', 'Generated ' + generated, '',
+                '1. SUMMARY', lines(figures.map(([n, name]) => name + ': ' + n)), '',
+                '2. SOURCE ADDRESSES', lines(sources.map((s) => `${s.inc.attacker_ip}  score ${s.inc.threat_score}  ${place(s.inc)}  ${connShort(s.inc.connection_type)}  ${s.hits} hit(s): ${Array.from(s.decoys).join(', ')}`)), '',
+                '3. MITRE ATT&CK TECHNIQUES', lines(techniques), '',
+                '4. TOP ORIGINS', lines(origins.map((c) => c.country + ': ' + c.count)), '',
+                '5. RECOMMENDED ACTIONS', lines(actions.map((a) => '- ' + a))
+            ].join('\n');
 
-2. INDICATORS OF COMPROMISE (latest ${iocs.length} addresses)
-${iocs.length ? iocs.map((ip) => '  ' + ip).join('\n') : '  None recorded'}
-
-3. MITRE ATT&CK TECHNIQUES OBSERVED
-${techniques.length ? techniques.map((t) => '  ' + t).join('\n') : '  None recorded'}
-
-4. TOP ORIGINS
-${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.country + ': ' + c.count).join('\n') : '  None recorded'}
-
-5. RECOMMENDED ACTIONS
-  - Isolate high-threat addresses not already contained.
-  - Rotate any real credentials stored near tripped decoys.
-  - Review authentication logs adjacent to each trip window.
-            `;
-            $('report-content').innerText = content.trim();
+            const list = (rows) => rows.length ? `<ul>${rows.map((r) => `<li>${escapeHtml(r)}</li>`).join('')}</ul>` : '<p class="none">None recorded.</p>';
+            $('report-content').innerHTML = `
+                <div class="report-head"><b>HoneyGrid Sentinel</b><span>Generated ${escapeHtml(generated)}</span></div>
+                <div class="metrics">${figures.map(([n, name]) => `<div class="metric"><div class="value">${escapeHtml(n)}</div><div class="name">${name}</div></div>`).join('')}</div>
+                <section>
+                    <h2>Source addresses</h2>
+                    ${sources.length ? `<table class="list"><thead><tr><th>Score</th><th>Address</th><th class="hide-sm">Origin</th><th>Decoys touched</th><th class="num">Hits</th></tr></thead><tbody>${sources.map((s) => `
+                        <tr><td><span class="bullet sm ${lineOf(s.inc)}">${escapeHtml(s.inc.threat_score)}</span></td><td class="ip">${escapeHtml(s.inc.attacker_ip)}</td><td class="hide-sm">${escapeHtml(place(s.inc))}<div style="color:var(--muted);font-size:var(--text-xs)">${escapeHtml(connShort(s.inc.connection_type))}</div></td><td>${escapeHtml(Array.from(s.decoys).join(', '))}</td><td class="num">${s.hits}</td></tr>`).join('')}</tbody></table>` : '<p class="none">No decoy has been touched yet.</p>'}
+                </section>
+                <div class="report-cols">
+                    <section><h2>Techniques observed</h2>${list(techniques)}</section>
+                    <section><h2>Top origins</h2>${list(origins.map((c) => `${c.country}: ${c.count}`))}</section>
+                </div>
+                <section><h2>Recommended actions</h2><ol>${actions.map((a) => `<li>${a}</li>`).join('')}</ol></section>`;
         }
 
         /* ================= Containment & safe list ================= */
@@ -1136,8 +1203,8 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
         /* ================= Deploy trap ================= */
         const PLACEMENT = {
             pdf: ['Download canary PDF', 'Save it in Documents, OneDrive or a shared drive. Clicking its link triggers an alert. Some desktop readers also call out on opening; browser viewers don\'t.'],
-            env: ['Download decoy .env', 'Drop it into a project folder or backup archive. Any attempt to use its database or sync URL trips the alarm.'],
-            aws: ['Download AWS credentials', 'Save it as <code>~/.aws/credentials</code>. Infostealers and insiders hunting for cloud keys trip it immediately.'],
+            env: ['Download decoy .env', 'Drop it into a project folder or backup archive. It trips when someone requests the sync URL inside; using the other fake keys does not.'],
+            aws: ['Download AWS credentials', 'Save it as <code>~/.aws/credentials</code>. It trips when someone visits the URL in the file\'s comment. Using the key with AWS does not alert you.'],
             git: ['Download Git decoy (.zip)', 'Extract it into a dev workspace. A <code>git fetch</code> or <code>git pull</code> against its remote trips the trap.'],
             keepass: ['Download KeePass vault', 'Place <code>passwords.kdbx</code> on a desktop or file share. To arm it, run <code>python cli.py generate --type file --path "&lt;where you put it&gt;"</code> on that machine and keep <code>python cli.py listen</code> running there. Opening, copying, moving or deleting it then alerts the SOC.'],
             web: ['Download canary shortcut', 'Embed the callback URL in wikis, tickets or confidential docs. Anyone who follows it is fingerprinted.']
@@ -1727,7 +1794,7 @@ ${(stats.top_countries || []).length ? stats.top_countries.map((c) => '  ' + c.c
         $('modal-submit-btn').addEventListener('click', submitNewToken);
         $('deploy-another').addEventListener('click', resetModalToForm);
         $('copy-canary').addEventListener('click', () => copyToClipboard($('modal-canary-url-display').value, 'Callback URL copied'));
-        $('copy-report').addEventListener('click', () => copyToClipboard($('report-content').innerText, 'Report copied'));
+        $('copy-report').addEventListener('click', () => copyToClipboard(reportText, 'Report copied'));
 
         $('user-btn').addEventListener('click', (e) => {
             e.stopPropagation();

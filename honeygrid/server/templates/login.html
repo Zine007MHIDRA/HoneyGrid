@@ -4,7 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sign in · HoneyGrid Sentinel</title>
-    <link rel="icon" href="/api/logo" />
+    <meta name="description" content="Sign in to the HoneyGrid Sentinel console, or try the demo without an account." />
+    <link rel="icon" href="/ui/logo.svg" type="image/svg+xml" />
     <script>try { var t = localStorage.getItem('hg-theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,6 +23,7 @@
 
         .intro h1 { font-size: clamp(40px, 5.6vw, 72px); font-weight: 800; letter-spacing: -0.035em; line-height: 0.98; max-width: 10ch; }
         .intro p { margin-top: var(--space-5); color: var(--ink-2); font-size: var(--text-md); max-width: 44ch; }
+        .intro .demo-link { margin-top: var(--space-5); height: 44px; padding: 0 var(--space-5); font-size: var(--text-base); }
         .intro ol { list-style: none; margin: var(--space-7) 0 0; padding: 0 0 0 40px; position: relative; max-width: 420px; }
         .intro ol::before { content: ""; position: absolute; left: 9px; top: 10px; bottom: 10px; width: 6px; background: var(--ink); }
         .intro li { position: relative; padding: var(--space-2) 0; color: var(--muted); }
@@ -90,7 +92,7 @@
     <header class="band">
         <div class="band-inner">
             <a class="wordmark" href="/" aria-label="HoneyGrid Sentinel home">
-                <img src="/api/logo" alt="HoneyGrid Sentinel logo" width="32" height="32" fetchpriority="high" />
+                <img src="/ui/logo.svg" alt="" width="32" height="32" fetchpriority="high" />
                 <b>HoneyGrid</b><span>Sentinel</span>
             </a>
             <div class="spacer"></div>
@@ -102,6 +104,7 @@
         <section class="intro">
             <h1>Operator console</h1>
             <p>Sign in to review what tripped your decoys, follow each attacker's line, and contain it.</p>
+            <a class="btn demo-link" href="/demo">Try the demo without an account</a>
             <ol aria-label="Inside the console">
                 <li><b>Incidents</b>every trip, scored and located</li>
                 <li><b>Traps</b>generate and download decoys</li>

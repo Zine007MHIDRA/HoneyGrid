@@ -29,7 +29,7 @@ The alert *is* the attacker. HoneyGrid doesn't watch traffic hoping to spot some
 - Terminology: *decoy / trap / canary token*, *incident* (one trip), *threat score* (0–100), *safe list* (operator allowlist), *isolate* (SOAR containment).
 
 ## Brand Commitments
-- Name: **HoneyGrid Sentinel**. Logo: `honeygrid/server/static/logo.jpg`.
+- Name: **HoneyGrid Sentinel**. Logo: `honeygrid/server/static/logo.svg` (the earlier shield is kept as `logo.jpg`).
 - Voice: precise, calm, technical. Operator-to-operator, not marketing hype.
 
 ## Evidence on Hand

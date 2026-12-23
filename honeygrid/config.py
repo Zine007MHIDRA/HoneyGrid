@@ -49,6 +49,8 @@ _SECRET_KEY, _SECRET_KEY_CONFIGURED = _get_secret_key()
 
 class Settings:
     IS_PRODUCTION: bool = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV") or os.getenv("HONEYGRID_PRODUCTION"))
+    # /docs and /openapi.json list every route, decoy callbacks included: off unless asked for
+    ENABLE_API_DOCS: bool = os.getenv("HONEYGRID_ENABLE_DOCS", "").strip().lower() in ("true", "1", "yes")
     DISCORD_WEBHOOK_URL: str = os.getenv("DISCORD_WEBHOOK_URL", "").strip()
     DISCORD_SIGNUP_WEBHOOK_URL: str = os.getenv("DISCORD_SIGNUP_WEBHOOK_URL", "").strip()
     HONEYGRID_HOST: str = os.getenv("HONEYGRID_HOST", "0.0.0.0").strip() or "0.0.0.0"
